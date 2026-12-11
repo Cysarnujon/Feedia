@@ -64,15 +64,17 @@ A IA pode cometer erros e alucinar. Por isso, o Feedia deverá:
 
 ## Estado atual do projeto
 
-**Estado atual: planejamento registrado; APK ainda não iniciado.**
+**Estado atual: primeira base Android nativa criada; primeiro APK em compilação/validação.**
 
-O conceito do produto e suas principais decisões já foram registrados. **Ainda não existe um APK funcional.** A primeira implementação feita neste repositório foi uma experiência web provisória para testar algumas ideias de interface. Ela não é o produto final e não deve ser tratada como aplicativo Android concluído.
+O conceito do produto e suas principais decisões já foram registrados. A estrutura inicial do aplicativo Android nativo em Kotlin foi criada, com navegação principal e funcionalidades locais iniciais. O primeiro build Android está sendo validado no GitHub Actions; ainda não declarar o APK como funcional até a conclusão da compilação e do teste de instalação. A experiência web anterior continua sendo apenas uma referência provisória, não o produto final.
 
 ### O que existe no repositório neste momento
 
 - `index.html`, `styles.css` e `app.js`: protótipo web exploratório, com feed demonstrativo, busca local, biblioteca local, perfil e criação simples de projetos.
 - `.github/workflows/validate.yml`: workflow que valida os arquivos do protótipo web; ainda não compila um APK.
 - `README.md`: proposta do Feedia, decisões de produto, estado real e plano de desenvolvimento.
+- `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` e `app/`: estrutura Android nativa Kotlin, com `applicationId` `com.feedia.app`, `minSdk 24`, `compileSdk 35` e `targetSdk 35`.
+- `.github/workflows/android.yml`: compilação do APK de depuração e publicação como artefato `feedia-debug-apk`.
 
 O protótipo web não possui IA conectada, backend, sincronização entre dispositivos ou compilação Android. Seus dados ficam no armazenamento local do navegador. Ele serve apenas como referência temporária de ideias e não define a arquitetura do APK.
 
@@ -138,12 +140,12 @@ O protótipo web não possui IA conectada, backend, sincronização entre dispos
 A prioridade agora é construir a base Android correta. As etapas serão concluídas e marcadas somente após implementação e teste.
 
 ### Etapa 1 — iniciar o aplicativo Android
-- [ ] Definir e criar a estrutura nativa Android.
-- [ ] Configurar projeto Gradle e ambiente de compilação.
-- [ ] Definir linguagem e arquitetura Android; proposta inicial: Kotlin nativo.
-- [ ] Criar identidade visual, tema, ícone e navegação principal.
-- [ ] Gerar o primeiro APK instalável.
-- [ ] Configurar GitHub Actions para compilar o APK.
+- [x] Definir e criar a estrutura nativa Android.
+- [x] Configurar projeto Gradle e ambiente de compilação.
+- [x] Definir Kotlin nativo e arquitetura inicial baseada em Activity Android.
+- [x] Criar tema visual inicial e navegação principal.
+- [ ] Gerar e validar o primeiro APK instalável.
+- [x] Configurar GitHub Actions para compilar e publicar o APK como artefato.
 - [ ] Testar instalação e abertura em aparelho Android real.
 
 ### Etapa 2 — primeira versão utilizável
@@ -208,7 +210,9 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 
 - **Plataforma:** Android APK.
 - **Aplicativo:** nativo, não um site dentro de WebView.
-- **Linguagem proposta:** Kotlin; confirmar durante a criação do projeto.
+- **Linguagem:** Kotlin nativo.
+- **Identificador do aplicativo:** `com.feedia.app`.
+- **Compatibilidade inicial:** minSdk 24; compileSdk/targetSdk 35.
 - **Interface:** componentes e navegação próprios para Android.
 - **IA:** processamento em nuvem, com camada que permita trocar provedores.
 - **Backend e banco:** escolher após comparar custo, segurança e manutenção.
@@ -237,12 +241,13 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 |---|---|---|
 | Planejamento | Registrado | Conceito, ciclo do produto, experiência e arquitetura híbrida |
 | Protótipo web 0.1 | Provisório, não é o APK | Teste inicial de feed, busca, biblioteca, perfil e projetos no navegador |
-| Android 0.1 | Ainda não iniciado | Primeiro aplicativo nativo instalável |
+| Android 0.1 | Em implementação | Estrutura Kotlin, navegação inicial, busca, categorias, biblioteca local e projetos locais; build do primeiro APK em validação |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
-- Nenhum APK foi gerado até este registro.
-- Próximo marco real: criar o projeto Android nativo, gerar o primeiro APK e validar instalação e abertura em um aparelho.
+- O projeto Android nativo e o workflow de compilação foram adicionados à `main`.
+- O build inicial do APK está em validação; só será considerado concluído após artefato gerado e verificações do Actions.
+- Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
 
