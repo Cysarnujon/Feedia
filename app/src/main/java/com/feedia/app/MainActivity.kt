@@ -475,6 +475,50 @@ class MainActivity : Activity() {
             }
         }
         content.addView(space(10))
+        content.addView(Button(this).apply {
+            text = "Exportar meus dados (JSON)"
+            isAllCaps = false
+            setTextColor(ink)
+            background = rounded(Color.WHITE, line, 10)
+            setOnClickListener {
+                val export = JSONObject()
+                val arr = JSONArray()
+                profileEntries().forEach { entry ->
+                    arr.put(JSONObject().put("id", entry.id).put("type", entry.type)
+                        .put("evidence", entry.evidence).put("text", entry.text))
+                }
+                export.put("app", "Feedia")
+                    .put("exportadoEmMillis", System.currentTimeMillis())
+                    .put("perfil", arr)
+                    .put("biblioteca", JSONArray(savedIds().sorted()))
+                    .put("projetos", JSONArray(projects()))
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_SUBJECT, "Feedia - meus dados")
+                    putExtra(Intent.EXTRA_TEXT, export.toString(2))
+                }
+                startActivity(Intent.createChooser(send, "Exportar meus dados"))
+            }
+        })
+        content.addView(space(8))
+        content.addView(Button(this).apply {
+            text = "Apagar todos os meus dados"
+            isAllCaps = false
+            setTextColor(accent)
+            background = rounded(Color.WHITE, line, 10)
+            setOnClickListener {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Apagar todos os dados?")
+                    .setMessage("Isso apaga perfil, biblioteca salva e projetos deste aparelho. Não dá para desfazer. Exporte antes se quiser guardar uma cópia.")
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Apagar todos") { _, _ ->
+                        prefs.edit().clear().apply()
+                        renderContent()
+                    }
+                    .show()
+            }
+        })
+        content.addView(space(10))
         content.addView(body("Controle de origem: “Informado por mim” representa algo que você declarou; “Demonstrado na prática” registra uma capacidade observada; “Hipótese da IA” é uma possibilidade ainda não confirmada. Hipóteses não são fatos e não devem limitar suas escolhas."))
         content.addView(body("Por enquanto, os dados ficam armazenados localmente neste aparelho. Ainda não há conta, nuvem ou sincronização."))
     }

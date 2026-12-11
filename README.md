@@ -156,7 +156,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [x] Persistir os registros localmente no aparelho.
 - [x] Validar o build Android após a implementação.
 - [ ] Testar inclusão, edição, exclusão e persistência após fechar/reabrir o aplicativo.
-- [ ] Planejar exportação e exclusão integral dos dados pessoais antes de conectar serviços externos.
+- [x] Exportar (JSON via compartilhar) e excluir integralmente os dados pessoais locais, com confirmação, antes de conectar serviços externos.
 
 ### Etapa 2B — feed inicial com conteúdo real
 - [x] Substituir os cartões genéricos por uma seleção editorial de conteúdos baseados em fontes públicas.
@@ -257,6 +257,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Android 0.1 | Base compilada | Estrutura Kotlin, navegação inicial, busca, categorias, biblioteca local, projetos locais e primeiro APK de depuração gerado pelo Actions |
 | Perfil 0.2 | Compilado; testes funcionais pendentes | Memória pessoal local com categorias, origem das informações, edição e exclusão; build Android verde |
 | Feed 0.3 | APK compilado; testes funcionais pendentes | 10 itens de curadoria inicial em três categorias, resumos aprofundados e links para fontes externas; sem atualização automática ou IA de recomendação |
+| Perfil 0.2.1 | Implementado; teste em aparelho pendente | Exportação dos dados pessoais locais em JSON (perfil, biblioteca e projetos) via compartilhar e exclusão integral com confirmação, na tela Perfil |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
