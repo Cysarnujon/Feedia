@@ -15,11 +15,16 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.ArrayAdapter
 import android.widget.TextView
 import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
 
 class MainActivity : Activity() {
     private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE }
+    private data class ProfileEntry(val id: String, val type: String, val evidence: String, val text: String)
     private data class Discovery(
         val id: String,
         val category: String,
@@ -69,6 +74,75 @@ class MainActivity : Activity() {
         val json = runCatching { JSONArray(prefs.getString("projects", "[]")) }.getOrNull() ?: JSONArray()
         for (i in 0 until json.length()) result += json.optString(i)
         return result
+    }
+
+    private fun profileEntries(): MutableList<ProfileEntry> {
+        val json = runCatching { JSONArray(prefs.getString("profile_entries", "[]")) }.getOrNull() ?: JSONArray()
+        return MutableList(json.length()) { i ->
+            val item = json.optJSONObject(i) ?: JSONObject()
+            ProfileEntry(item.optString("id"), item.optString("type"), item.optString("evidence"), item.optString("text"))
+        }
+    }
+
+    private fun saveProfileEntries(entries: List<ProfileEntry>) {
+        val json = JSONArray()
+        entries.forEach { entry ->
+            json.put(JSONObject().put("id", entry.id).put("type", entry.type)
+                .put("evidence", entry.evidence).put("text", entry.text))
+        }
+        prefs.edit().putString("profile_entries", json.toString()).apply()
+    }
+
+    private fun editProfileEntry(existing: ProfileEntry? = null) {
+        val types = listOf("Interesse", "Conhecimento", "Habilidade", "Objetivo", "Experiência", "Dificuldade")
+        val evidence = listOf("Informado por mim", "Demonstrado na prática", "Hipótese da IA")
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+        }
+        val typeSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, types)
+            setSelection(types.indexOf(existing?.type).coerceAtLeast(0))
+        }
+        val evidenceSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, evidence)
+            setSelection(evidence.indexOf(existing?.evidence).coerceAtLeast(0))
+        }
+        val input = EditText(this).apply {
+            hint = "Ex.: Quero aprender produção musical"
+            setText(existing?.text.orEmpty())
+            minLines = 2
+            gravity = Gravity.TOP
+        }
+        panel.addView(label("TIPO DE INFORMAÇÃO", 9, muted, true))
+        panel.addView(typeSpinner)
+        panel.addView(space(8))
+        panel.addView(label("ORIGEM", 9, muted, true))
+        panel.addView(evidenceSpinner)
+        panel.addView(space(8))
+        panel.addView(label("DESCRIÇÃO", 9, muted, true))
+        panel.addView(input)
+        AlertDialog.Builder(this)
+            .setTitle(if (existing == null) "Adicionar ao meu perfil" else "Editar informação")
+            .setView(panel)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Salvar") { _, _ ->
+                val value = input.text.toString().trim()
+                if (value.isNotEmpty()) {
+                    val entries = profileEntries()
+                    val updated = ProfileEntry(existing?.id ?: UUID.randomUUID().toString(),
+                        types[typeSpinner.selectedItemPosition], evidence[evidenceSpinner.selectedItemPosition], value)
+                    val index = entries.indexOfFirst { it.id == updated.id }
+                    if (index >= 0) entries[index] = updated else entries.add(0, updated)
+                    saveProfileEntries(entries)
+                    renderContent()
+                }
+            }.show()
+    }
+
+    private fun deleteProfileEntry(entry: ProfileEntry) {
+        saveProfileEntries(profileEntries().filterNot { it.id == entry.id })
+        renderContent()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -285,11 +359,62 @@ class MainActivity : Activity() {
     }
 
     private fun renderProfile() {
-        content.addView(label("UM RETRATO EM CONSTRUÇÃO", 9, accent, true))
+        content.addView(label("SUA MEMÓRIA PESSOAL", 9, accent, true))
         content.addView(title("Meu potencial", 27))
-        content.addView(body("O Feedia deve ajudar você a desenvolver suas capacidades sem definir quem você é."))
-        content.addView(space(16))
-        content.addView(body("Nesta primeira versão, o perfil e o algoritmo individual ainda não estão conectados. As próximas etapas vão construir uma memória pessoal controlável, com distinção entre informações declaradas, habilidades demonstradas e hipóteses."))
+        content.addView(body("Registre o que importa na sua evolução. Essas informações ajudam o Feedia a compreender seu contexto, sem definir limites sobre quem você pode se tornar."))
+        content.addView(space(8))
+        content.addView(Button(this).apply {
+            text = "＋ Adicionar informação"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = rounded(ink, ink, 10)
+            setOnClickListener { editProfileEntry() }
+        })
+        content.addView(space(14))
+        val entries = profileEntries()
+        if (entries.isEmpty()) {
+            content.addView(body("Seu perfil ainda não tem informações. Você pode começar adicionando um interesse, uma habilidade ou um objetivo."))
+        } else {
+            content.addView(label("${entries.size} INFORMAÇÃO(ÕES) REGISTRADA(S)", 9, muted, true))
+            entries.forEach { entry ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(14), dp(12), dp(14), dp(10))
+                    background = rounded(Color.WHITE, line, 12)
+                }
+                card.addView(label("${entry.type.uppercase()}  ·  ${entry.evidence.uppercase()}", 9, accent, true))
+                card.addView(body(entry.text))
+                val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                actions.addView(Button(this@MainActivity).apply {
+                    text = "Editar"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(ink)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener { editProfileEntry(entry) }
+                }, LinearLayout.LayoutParams(0, dp(40), 1f))
+                actions.addView(Button(this@MainActivity).apply {
+                    text = "Excluir"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(accent)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener {
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Excluir informação?")
+                            .setMessage("Essa informação será removida do perfil deste aparelho.")
+                            .setNegativeButton("Cancelar", null)
+                            .setPositiveButton("Excluir") { _, _ -> deleteProfileEntry(entry) }
+                            .show()
+                    }
+                })
+                card.addView(actions)
+                content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+            }
+        }
+        content.addView(space(10))
+        content.addView(body("Controle de origem: “Informado por mim” representa algo que você declarou; “Demonstrado na prática” registra uma capacidade observada; “Hipótese da IA” é uma possibilidade ainda não confirmada. Hipóteses não são fatos e não devem limitar suas escolhas."))
+        content.addView(body("Por enquanto, os dados ficam armazenados localmente neste aparelho. Ainda não há conta, nuvem ou sincronização."))
     }
 
     private fun label(text: String, size: Int, color: Int, bold: Boolean) =
