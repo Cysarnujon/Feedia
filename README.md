@@ -1,224 +1,231 @@
-# Feedia
+# FEEDIA — aplicativo Android de inteligência pessoal
 
-> Uma plataforma de inteligência pessoal que conecta descoberta, conhecimento, aprendizagem, desenvolvimento e realização — ajudando cada pessoa a descobrir capacidades e possibilidades que ainda não sabe que possui.
+> **O Feedia será um APK Android, com interface e experiência próprias para celular. Não é um site, não é uma página web adaptada e não será apenas um WebView empacotado.**
 
-**Princípio do produto:** a plataforma não deve decidir quem a pessoa pode ser. Deve ajudá-la a descobrir o que pode se tornar.
+## A proposta do aplicativo
 
-- **Repositório:** https://github.com/Cysarnujon/Feedia
-- **Branch principal:** `main`
-- **Estado atual:** protótipo web inicial (v0.1)
-- **Idioma da interface:** português brasileiro
+O **Feedia** é uma plataforma de inteligência pessoal criada para ampliar o potencial humano e a capacidade de realizar. O aplicativo conecta descoberta, conhecimento, aprendizagem, desenvolvimento de habilidades e realização de projetos, ajudando cada pessoa a descobrir capacidades e possibilidades que talvez ainda nem saiba que possui.
+
+A ideia é acompanhar a pessoa em um ciclo contínuo:
+
+1. **Descobrir** — encontrar ideias, assuntos, fatos, conteúdos, conexões e possibilidades.
+2. **Compreender** — aprofundar o conhecimento com explicações, exemplos, imagens, vídeos e fontes verificáveis.
+3. **Desenvolver** — aprender na prática, experimentar, criar, testar e receber orientação.
+4. **Realizar** — transformar conhecimentos e capacidades em projetos, soluções, serviços, produtos e conquistas reais.
+
+**Princípio central:** o Feedia não deve decidir quem a pessoa pode ser. Deve ajudá-la a descobrir o que pode se tornar.
+
+### O que o Feedia pretende oferecer
+
+- **Exploração inteligente:** um feed dividido em Descobertas, Conteúdos e Possibilidades, com busca e recomendações que ampliam horizontes sem estimular rolagem infinita.
+- **Conhecimento aprofundado:** páginas completas sobre assuntos, com conexões entre conceitos, referências verificáveis e espaço para perguntas.
+- **Biblioteca e mapas de conhecimento:** uma base pessoal organizada por universos e assuntos, com mapas que mostram relações entre conhecimentos.
+- **Laboratório de desenvolvimento:** experiências, desafios e projetos práticos. A IA poderá atuar como instrutora, parceira, avaliadora ou orientadora conforme a necessidade.
+- **Projetos e realização:** espaço para transformar ideias em etapas, acompanhar a execução e registrar resultados.
+- **Inteligência pessoal evolutiva:** compreensão gradual dos interesses, conhecimentos e habilidades demonstradas, sempre permitindo que a pessoa consulte, corrija e controle seus dados.
+- **Motor de oportunidades:** identificação de caminhos e oportunidades reais, com apoio para pesquisar, planejar e executar — sem prometer sucesso ou renda.
+
+### Inteligência confiável, não respostas inventadas
+
+A IA pode cometer erros e alucinar. Por isso, o Feedia deverá:
+- Mostrar fontes e evidências para informações factuais sempre que possível.
+- Diferenciar fatos verificados, interpretações, hipóteses e informações ainda não confirmadas.
+- Sinalizar quando não encontrar fontes suficientes ou quando fontes discordarem.
+- Nunca inventar citações, links, pesquisas ou resultados.
+- Explicar por que uma recomendação foi feita e permitir contestação pelo usuário.
+- Pedir confirmação antes de ações externas importantes, financeiras ou irreversíveis.
+
+### Como o aplicativo deverá funcionar
+
+- Aplicativo Android com experiência nativa e navegação pensada para celular.
+- Processamento de IA e tarefas pesadas prioritariamente em serviços de nuvem, sem exigir um celular potente.
+- Arquitetura preparada para trocar modelos e provedores de IA sem reconstruir todo o aplicativo.
+- Agentes especializados coordenados por um núcleo central, quando isso trouxer benefício real.
+- Dados pessoais protegidos, com controle, exportação e exclusão pelo usuário.
 
 ---
 
-## 1. Visão do produto
+## Estado atual do projeto
 
-Feedia não é apenas um chatbot, feed de notícias, curso online ou gerenciador de tarefas. É uma plataforma de inteligência pessoal que acompanha uma trajetória: descobrir algo, compreender, desenvolver capacidade e transformar essa capacidade em realizações concretas.
+<badge>Planejamento e protótipo inicial</badge>
 
-O produto deve ajudar a pessoa a:
+O conceito do produto e suas principais decisões já foram registrados. **Ainda não existe um APK funcional.** A primeira implementação feita neste repositório foi uma experiência web provisória para testar algumas ideias de interface. Ela não é o produto final e não deve ser tratada como aplicativo Android concluído.
 
-- Alcançar objetivos que já possui.
-- Descobrir interesses, capacidades e possibilidades ainda não exploradas.
-- Conectar assuntos de universos diferentes.
-- Transformar curiosidade em conhecimento e conhecimento em prática.
-- Aprender por experiências, desafios e projetos.
-- Identificar oportunidades reais e ajudar a executá-las, sem prometer resultados.
-- Construir uma compreensão evolutiva da própria trajetória, sempre sob controle da pessoa.
+### O que existe no repositório neste momento
 
-### Ciclo central
+- `index.html`, `styles.css` e `app.js`: protótipo web exploratório, com feed demonstrativo, busca local, biblioteca local, perfil e criação simples de projetos.
+- `.github/workflows/validate.yml`: workflow que valida os arquivos do protótipo web; ainda não compila um APK.
+- `README.md`: proposta do Feedia, decisões de produto, estado real e plano de desenvolvimento.
 
-1. **Descobrir** — encontrar ideias, assuntos, conteúdos, conexões e possibilidades.
-2. **Compreender** — aprofundar conhecimentos com explicações, exemplos e fontes verificáveis.
-3. **Desenvolver** — aprender experimentando, criando, testando e recebendo feedback.
-4. **Realizar** — transformar capacidades e ideias em projetos, serviços, produtos ou outras conquistas.
+O protótipo web não possui IA conectada, backend, sincronização entre dispositivos ou compilação Android. Seus dados ficam no armazenamento local do navegador. Ele serve apenas como referência temporária de ideias e não define a arquitetura do APK.
 
-## 2. Princípios e decisões já definidos
+## Planejamento e decisões do produto
 
-### Experiência de exploração
-- A tela inicial é um espaço de exploração, não um painel carregado de métricas.
-- O feed deve ampliar horizontes, sem virar rolagem infinita ou otimização por engajamento vazio.
+### 1. Experiência de exploração
+- Tela inicial voltada à descoberta, não a um painel cheio de métricas.
 - Três categorias separadas: **Descobertas**, **Conteúdos** e **Possibilidades**.
 - Busca geral visível.
-- Personalização gradual a partir das interações, sem questionário obrigatório no início.
-- Reservar espaço para descobertas inesperadas, além dos interesses já conhecidos.
-- Combinar descobertas periódicas com atualizações relevantes encontradas pela inteligência.
+- Recomendações personalizadas gradualmente, sem questionário obrigatório no primeiro uso.
+- Espaço para descobertas inesperadas, além dos interesses já conhecidos.
+- Atualizações periódicas e novas descobertas relevantes.
+- Evitar rolagem infinita e otimização por engajamento vazio.
 
-### Páginas de conhecimento
-- Conteúdo aprofundado, organizado como artigo ou capítulo.
-- Navegação livre por conceitos e relações.
-- Futuramente: imagens, diagramas, vídeos, exemplos, referências, perguntas contextualizadas e opção de salvar.
-- Mostrar incertezas e falta de evidências; nunca inventar fontes.
+### 2. Páginas de conhecimento
+- Páginas completas, organizadas como artigos ou capítulos.
+- Leitura estruturada e exploração livre por conceitos relacionados.
+- Imagens, diagramas, vídeos, exemplos e referências verificáveis.
+- Perguntas à IA considerando o conteúdo aberto.
+- Opção de salvar conhecimentos na biblioteca.
+- Sinalização de incertezas, divergências e falta de evidências.
 
-### Conhecimento e biblioteca
-- Biblioteca inteligente e mapas visuais são duas visualizações da mesma base de conhecimento.
-- Organização por universos, assuntos e conhecimentos, com conexões que atravessam universos.
-- Mapas individuais por universo e um mapa geral de relações.
-- Distinguir o conteúdo completo do nó visual.
-- Relações devem ter significado e tipo; não basta desenhar linhas entre tópicos.
+### 3. Biblioteca e mapas
+- Biblioteca inteligente e mapas visuais como duas formas de visualizar a mesma base de conhecimento.
+- Organização por universos, assuntos e conhecimentos.
+- Mapas individuais por universo e um mapa geral conectando os universos.
+- Relações tipadas e explicáveis entre conceitos, não apenas linhas sem significado.
+- Conteúdo completo separado do nó visual do mapa.
 
-### Laboratório e aprendizagem
-- Laboratório baseado em experimentação, criação e resolução de problemas, não em uma escola tradicional de aulas obrigatórias.
-- A pessoa pode começar com uma ideia própria, mesmo sem saber como executá-la.
-- A IA poderá alternar entre quatro papéis: instrutora, parceira, avaliadora e orientadora.
-- Avaliar resultados e capacidades demonstradas, não apenas tempo de estudo.
-- Registrar experiências, dificuldades superadas, habilidades demonstradas e projetos concluídos.
+### 4. Laboratório de desenvolvimento
+- Aprendizagem por experimentos, desafios, criação e resolução de problemas.
+- A pessoa pode começar por uma ideia própria mesmo sem saber como realizá-la.
+- IA adaptativa com quatro papéis: instrutora, parceira, avaliadora e orientadora.
+- Registro de tentativas, dificuldades superadas e capacidades demonstradas.
+- Avaliação baseada em resultados e prática, não somente no tempo de estudo.
 
-### Projetos e realização
-- Laboratório é o espaço de experimentar e desenvolver.
-- Projetos é o espaço independente para organizar etapas, arquivos, versões, progresso e resultados.
-- A plataforma deve identificar oportunidades e também ajudar a executá-las.
-- Ações externas importantes, financeiras, contratuais ou irreversíveis exigirão confirmação explícita.
-- Resultados podem ser profissionais, financeiros, pessoais, criativos ou educacionais.
-- Apresentar evidências, riscos, custos, esforço e incertezas; não prometer sucesso ou renda.
+### 5. Projetos e realização
+- Laboratório para experimentar e desenvolver.
+- Área independente de Projetos para organizar etapas, arquivos, versões, progresso e resultados.
+- Transformar ideias em planos executáveis.
+- Investigar necessidades, mercados e oportunidades reais com fontes.
+- Apoiar a execução de projetos, serviços e produtos.
+- Mostrar riscos, custos, esforço e incertezas; nunca prometer sucesso.
 
-### Inteligência pessoal e controle
-- A plataforma construirá gradualmente um modelo evolutivo da pessoa.
-- A pessoa poderá visualizar, editar, corrigir e remover informações.
-- A IA poderá sugerir padrões de aprendizagem, interesses relacionados e possíveis talentos, mas como hipóteses investigáveis, nunca como rótulos ou limites.
-- Distinguir informação **confirmada pela pessoa**, **demonstrada em atividades**, **inferida como hipótese** e **não verificada**.
-- Curiosidade não é prova de habilidade; uma tentativa isolada não define potencial.
+### 6. Perfil e inteligência pessoal
+- Registrar interesses, conhecimentos, objetivos e experiências gradualmente.
+- Distinguir informações declaradas pela pessoa, habilidades demonstradas e hipóteses sugeridas pela IA.
+- Hipóteses nunca devem virar rótulos ou limites impostos à pessoa.
+- Explicar por que uma sugestão foi feita.
+- Permitir consultar, corrigir, editar, exportar e excluir informações pessoais.
 
-### Arquitetura de agentes
-- Direção escolhida: **arquitetura híbrida**.
-- Um núcleo central coordena agentes especializados.
-- Agentes poderão trabalhar individualmente ou em conjunto, compartilhando apenas o contexto necessário.
-- Áreas previstas: descoberta, conhecimento, desenvolvimento e realização.
-- A escolha final de modelos, provedores, ferramentas e divisão dos agentes depende de protótipos e testes.
+### 7. Arquitetura de inteligência
+- Direção escolhida: arquitetura híbrida, com núcleo central coordenando agentes especializados.
+- Áreas de inteligência previstas: descoberta, conhecimento, desenvolvimento e realização.
+- Agentes trabalham em tarefas pequenas, com contexto e permissões delimitados.
+- Tarefas longas precisam de filas persistentes, logs, retomada e limites de custo.
+- A escolha de modelos, provedores e ferramentas será feita após testes práticos.
 
-## 3. O que já foi implementado
+---
 
-### Versão 0.1 — protótipo local
-- [x] Estrutura inicial do aplicativo web responsivo.
-- [x] Navegação principal: Explorar, Minha biblioteca, Projetos e Meu potencial.
-- [x] Feed com três categorias: Descobertas, Conteúdos e Possibilidades.
-- [x] Busca local nos itens demonstrativos.
-- [x] Páginas de detalhe para os itens do feed.
-- [x] Salvar e remover itens da biblioteca.
-- [x] Criar projetos pessoais com título e descrição.
-- [x] Editar nome e apresentação do perfil.
-- [x] Adicionar interesses, conhecimentos e habilidades manualmente.
-- [x] Persistência local pelo armazenamento do navegador (`localStorage`).
-- [x] Layout adaptado para telas menores.
-- [x] Workflow inicial do GitHub Actions para validar arquivos, referências e sintaxe JavaScript.
-- [x] Avisos explícitos de que os conteúdos são demonstrativos e não vêm de uma IA conectada.
+## Próximas etapas de desenvolvimento
 
-### Arquivos atuais
-- `index.html` — estrutura e telas.
-- `styles.css` — identidade visual e responsividade.
-- `app.js` — interações e persistência local.
-- `README.md` — visão, decisões, estado e roteiro do produto.
+A prioridade agora é construir a base Android correta. As etapas serão concluídas e marcadas somente após implementação e teste.
 
-### Limitações conhecidas do protótipo
-- Ainda não existe backend, banco de dados, login ou sincronização entre dispositivos.
-- Os dados ficam somente no navegador/dispositivo atual; limpar os dados do navegador pode apagá-los.
-- O feed contém exemplos fixos; não existe pesquisa automática nem curadoria real.
-- Nenhum modelo de IA, agente ou API externa está conectado.
-- Perfil e habilidades são preenchidos pela própria pessoa; não há inferência automática.
-- Projetos ainda não possuem etapas, arquivos, versões, colaboração ou acompanhamento avançado.
-- Não há mapa visual de conhecimento, player de vídeo, notificações ou execução de ações externas.
-- A interface inicial precisa de testes reais em navegadores e dispositivos diferentes.
+### Etapa 1 — iniciar o aplicativo Android
+- [ ] Definir e criar a estrutura nativa Android.
+- [ ] Configurar projeto Gradle e ambiente de compilação.
+- [ ] Definir linguagem e arquitetura Android; proposta inicial: Kotlin nativo.
+- [ ] Criar identidade visual, tema, ícone e navegação principal.
+- [ ] Gerar o primeiro APK instalável.
+- [ ] Configurar GitHub Actions para compilar o APK.
+- [ ] Testar instalação e abertura em aparelho Android real.
 
-## 4. Próximas etapas
+### Etapa 2 — primeira versão utilizável
+- [ ] Implementar a tela Explorar com as três categorias.
+- [ ] Implementar busca e páginas de detalhes.
+- [ ] Criar biblioteca local persistente.
+- [ ] Criar perfil inicial e área de projetos.
+- [ ] Tratar estados vazios, erros, carregamento e navegação.
+- [ ] Testar em diferentes tamanhos de tela e versões Android.
 
-A ordem abaixo é uma proposta de implementação incremental. Cada etapa só deve ser marcada como concluída depois de implementada e testada.
-
-### Etapa 1 — estabilizar a base (próxima)
-- [ ] Validar navegação, busca, biblioteca, perfil e criação de projetos.
-- [ ] Corrigir erros encontrados em navegadores desktop e celular.
-- [ ] Criar testes básicos para as funções principais.
-- [ ] Adicionar tratamento para dados locais inválidos e exportação/importação de backup.
-- [ ] Preparar publicação inicial do protótipo (GitHub Pages ou hospedagem equivalente).
-
-### Etapa 2 — transformar o protótipo em aplicação persistente
-- [ ] Definir backend e banco de dados.
+### Etapa 3 — backend, conta e sincronização
+- [ ] Escolher backend e banco de dados.
 - [ ] Implementar autenticação e sessão.
-- [ ] Sincronizar biblioteca, perfil e projetos entre dispositivos.
-- [ ] Criar política de privacidade, exportação e exclusão de dados.
-- [ ] Não armazenar segredos ou chaves de API no navegador.
+- [ ] Sincronizar perfil, biblioteca e projetos entre dispositivos.
+- [ ] Criar controles de privacidade, exportação e exclusão.
+- [ ] Proteger segredos e credenciais no servidor.
 
-### Etapa 3 — núcleo de conhecimento confiável
-- [ ] Criar modelo de dados para universos, assuntos, conceitos, fontes e relações.
-- [ ] Guardar origem, data, evidência e grau de confiança de cada afirmação.
-- [ ] Implementar pesquisa e páginas aprofundadas com referências.
-- [ ] Tratar divergências entre fontes e informações desatualizadas.
-- [ ] Permitir perguntas sobre o conteúdo aberto.
+### Etapa 4 — núcleo de conhecimento confiável
+- [ ] Modelar universos, assuntos, conceitos, fontes e relações.
+- [ ] Registrar origem, data, evidência e confiança das afirmações.
+- [ ] Implementar pesquisa e páginas aprofundadas.
+- [ ] Tratar divergências e informações desatualizadas.
+- [ ] Permitir perguntas contextualizadas sobre o conteúdo.
 
-### Etapa 4 — inteligência de descoberta
-- [ ] Criar recomendações explicáveis e personalização gradual.
-- [ ] Separar qualidade de conteúdo de popularidade.
-- [ ] Detectar clickbait, superficialidade e alegações duvidosas com justificativas.
-- [ ] Introduzir descobertas inesperadas e diversidade de assuntos.
+### Etapa 5 — inteligência de descoberta
+- [ ] Personalização gradual e recomendações explicáveis.
+- [ ] Curadoria baseada em qualidade, evidência e utilidade, não só popularidade.
+- [ ] Identificação de clickbait, superficialidade e promessas enganosas.
+- [ ] Descobertas inesperadas e diversidade de assuntos.
 - [ ] Medir utilidade por aprendizagem e aplicação, não por tempo de tela.
 
-### Etapa 5 — modelo pessoal evolutivo
-- [ ] Registrar interesses, conhecimentos, objetivos e experiências.
-- [ ] Separar declarações pessoais, evidências observadas e hipóteses da IA.
-- [ ] Mostrar por que cada sugestão foi feita.
-- [ ] Permitir correção, contestação, edição e remoção.
-- [ ] Criar controles de consentimento e privacidade.
+### Etapa 6 — laboratório e perfil evolutivo
+- [ ] Experiências, exercícios e desafios práticos.
+- [ ] Papéis de instrutora, parceira, avaliadora e orientadora.
+- [ ] Registro de tentativas, feedback e evolução demonstrada.
+- [ ] Perfil evolutivo com distinção entre fatos e hipóteses.
+- [ ] Conexão entre atividades, biblioteca e perfil.
 
-### Etapa 6 — laboratório de desenvolvimento
-- [ ] Criar experiências, desafios e exercícios.
-- [ ] Implementar os papéis de instrutora, parceira, avaliadora e orientadora.
-- [ ] Registrar tentativas, feedback e evolução demonstrada.
-- [ ] Conectar atividades à biblioteca e ao modelo pessoal.
-
-### Etapa 7 — projetos e realização
-- [ ] Adicionar etapas, tarefas, arquivos, versões e histórico.
+### Etapa 7 — projetos e motor de realização
+- [ ] Etapas, tarefas, arquivos, versões e histórico.
 - [ ] Transformar ideias em planos executáveis.
 - [ ] Pesquisar oportunidades e necessidades reais com fontes.
-- [ ] Criar materiais e apoiar execução.
-- [ ] Implementar permissões, confirmações e auditoria para ações externas.
+- [ ] Apoiar a criação de produtos, serviços e soluções.
+- [ ] Confirmação humana e auditoria para ações externas.
 
 ### Etapa 8 — agentes e autonomia controlada
-- [ ] Implementar o núcleo coordenador e agentes especializados.
-- [ ] Usar tarefas pequenas, filas persistentes, retomada e logs.
-- [ ] Definir limites de custo, quotas e cache.
-- [ ] Permitir trabalho em segundo plano com prioridades configuráveis.
-- [ ] Exigir aprovação para ações sensíveis ou irreversíveis.
+- [ ] Núcleo coordenador e agentes especializados.
+- [ ] Filas persistentes, retomada, logs e cache.
+- [ ] Limites de custo, quotas e prioridades.
+- [ ] Trabalho em segundo plano controlado.
+- [ ] Aprovação para ações sensíveis ou irreversíveis.
 
-### Etapa 9 — mapas e expansão do conhecimento
-- [ ] Criar mapas por universo e mapa geral.
-- [ ] Permitir relações tipadas entre conhecimentos.
-- [ ] Sincronizar mapa e biblioteca na mesma base.
-- [ ] Mostrar novas conexões e conhecimentos complementares.
+### Etapa 9 — mapas de conhecimento
+- [ ] Mapas por universo e mapa geral.
+- [ ] Relações tipadas entre conhecimentos.
+- [ ] Biblioteca e mapas sincronizados na mesma base.
+- [ ] Novas conexões e conteúdos complementares.
 
-## 5. Arquitetura técnica — ainda em avaliação
+---
 
-Direção conceitual:
-- Aplicação web responsiva primeiro; avaliar PWA e aplicativo Android posteriormente.
-- Backend e banco relacional com suporte a busca semântica quando necessário.
-- Camada de serviços para trocar provedores de IA sem reescrever o produto.
-- Processamento pesado em nuvem; não depender de LLM grande no notebook do usuário.
-- Jobs e filas persistentes para tarefas longas.
-- Observabilidade, logs, limites de consumo e testes automatizados.
+## Direção técnica — decisões pendentes
 
-Nenhuma tecnologia ou fornecedor está definitivamente escolhido. A seleção deve considerar custo total, limites gratuitos, privacidade, portabilidade, manutenção e facilidade de desenvolvimento. Não assumir que APIs gratuitas oferecem processamento ilimitado.
+- **Plataforma:** Android APK.
+- **Aplicativo:** nativo, não um site dentro de WebView.
+- **Linguagem proposta:** Kotlin; confirmar durante a criação do projeto.
+- **Interface:** componentes e navegação próprios para Android.
+- **IA:** processamento em nuvem, com camada que permita trocar provedores.
+- **Backend e banco:** escolher após comparar custo, segurança e manutenção.
+- **Automação:** GitHub Actions para testes e geração do APK.
+- **Distribuição:** APK de teste inicialmente; avaliar publicação na Play Store mais adiante.
 
-## 6. Regras de desenvolvimento do projeto
+Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, quotas, privacidade e limites das APIs precisam ser considerados antes de ativar agentes autônomos.
+
+## Regras de desenvolvimento
 
 1. Trabalhar na branch `main`, salvo decisão explícita em contrário.
-2. Auditar os arquivos e o estado do repositório antes de mudanças maiores.
-3. Preservar funcionalidades existentes; evitar reescritas desnecessárias.
-4. Implementar em incrementos pequenos e verificáveis.
-5. Não marcar uma tarefa como concluída sem teste correspondente.
-6. Não declarar uma versão pronta enquanto a validação disponível estiver falhando.
-7. Não incluir chaves, senhas ou tokens no código ou no README.
-8. Documentar decisões, limitações, alterações e próximas tarefas neste README.
-9. Priorizar funcionalidade real sobre telas demonstrativas.
-10. Toda ação externa executada por agentes deve respeitar permissões e confirmação humana.
+2. Auditar o repositório antes de mudanças estruturais.
+3. Priorizar o APK Android; não desviar o produto para site ou PWA.
+4. Não usar WebView como substituto do aplicativo nativo.
+5. Preservar decisões e funcionalidades aprovadas.
+6. Implementar em incrementos pequenos e verificáveis.
+7. Gerar e testar APKs; não considerar uma tela pronta apenas porque compila.
+8. Não declarar uma etapa concluída sem teste correspondente.
+9. Não incluir chaves, senhas ou tokens no código ou no README.
+10. Atualizar este README com o que foi feito, o que foi testado, limitações e próximas etapas.
+11. Ações externas feitas por agentes devem respeitar permissões e confirmação humana.
 
-## 7. Registro de versões
+## Histórico de versões e trabalho
 
 | Versão | Estado | Entrega |
 |---|---|---|
-| 0.1 | Implementada; validação automatizada pendente | Primeira experiência web local: exploração, busca, biblioteca, perfil e projetos simples |
+| Planejamento | Registrado | Conceito, ciclo do produto, experiência e arquitetura híbrida |
+| Protótipo web 0.1 | Provisório, não é o APK | Teste inicial de feed, busca, biblioteca, perfil e projetos no navegador |
+| Android 0.1 | Ainda não iniciado | Primeiro aplicativo nativo instalável |
 
-### Registro de trabalho
-- **Início do projeto:** definição do conceito, ciclo Descobrir → Compreender → Desenvolver → Realizar e arquitetura híbrida.
-- **Primeira implementação:** estrutura web responsiva e funcionalidades locais demonstrativas.
-- **Validação técnica inicial:** sintaxe de `app.js` conferida; referências de CSS/JS e quatro telas principais conferidas. O workflow do GitHub Actions executou com sucesso (run #2, validação dos arquivos e sintaxe).
-- **Próximo marco:** obter uma execução verde do workflow, testar a interface em navegador real, corrigir problemas e preparar publicação acessível.
+### Último estado conhecido
+- O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
+- Nenhum APK foi gerado até este registro.
+- Próximo marco real: criar o projeto Android nativo, gerar o primeiro APK e validar instalação e abertura em um aparelho.
 
 ---
 
