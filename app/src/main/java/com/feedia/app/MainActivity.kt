@@ -196,6 +196,18 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(paper)
             setPadding(dp(20), dp(12), dp(20), dp(8))
+            // Android 15 applies edge-to-edge to apps targeting API 35.
+            // Add system-bar insets to the root padding so app content stays
+            // below the status bar and above the Android navigation controls.
+            setOnApplyWindowInsetsListener { view, insets ->
+                view.setPadding(
+                    dp(20),
+                    dp(12) + insets.systemWindowInsetTop,
+                    dp(20),
+                    dp(8) + insets.systemWindowInsetBottom
+                )
+                insets
+            }
         }
         val header = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
