@@ -99,7 +99,7 @@ class MainActivity : Activity() {
         search = EditText(this).apply {
             hint = "Pesquisar assuntos, habilidades, ideias..."
             textSize = 13f
-            singleLine = true
+            setSingleLine(true)
             setTextColor(ink)
             setHintTextColor(muted)
             setPadding(dp(14), 0, dp(14), 0)
