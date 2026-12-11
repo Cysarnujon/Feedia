@@ -47,7 +47,7 @@ A IA pode cometer erros e alucinar. Por isso, o Feedia deverá:
 
 ## Estado atual do projeto
 
-<badge>Planejamento e protótipo inicial</badge>
+**Estado atual: planejamento registrado; APK ainda não iniciado.**
 
 O conceito do produto e suas principais decisões já foram registrados. **Ainda não existe um APK funcional.** A primeira implementação feita neste repositório foi uma experiência web provisória para testar algumas ideias de interface. Ela não é o produto final e não deve ser tratada como aplicativo Android concluído.
 
