@@ -64,9 +64,9 @@ A IA pode cometer erros e alucinar. Por isso, o Feedia deverá:
 
 ## Estado atual do projeto
 
-**Estado atual: memória pessoal local implementada e APK compilado com sucesso; testes funcionais em aparelho real pendentes.**
+**Estado atual: memória pessoal local e feed inicial com conteúdos reais e fontes externas implementados; novo APK em validação.**
 
-O conceito do produto e suas principais decisões já foram registrados. A estrutura inicial do aplicativo Android nativo em Kotlin foi criada. O primeiro APK de depuração foi compilado e enviado como artefato pelo GitHub Actions. A memória pessoal editável está implementada com armazenamento local e passou pela compilação do APK no GitHub Actions. Ainda precisa passar por testes de uso (inclusão, edição, exclusão e persistência) e instalação em aparelho real. A experiência web anterior continua sendo apenas uma referência provisória, não o produto final.
+O conceito do produto e suas principais decisões já foram registrados. A estrutura inicial do aplicativo Android nativo em Kotlin foi criada. O primeiro APK de depuração foi compilado e enviado como artefato pelo GitHub Actions. A memória pessoal editável está implementada com armazenamento local e passou pela compilação do APK no GitHub Actions. O feed Android agora contém uma curadoria inicial de descobertas, conteúdos e desafios baseados em fontes públicas identificadas, com abertura dos artigos originais. A atualização automática, a personalização por IA e a sincronização ainda não existem. O novo APK precisa passar pelo build e por testes de uso e instalação em aparelho real. A experiência web anterior continua sendo apenas uma referência provisória, não o produto final.
 
 ### O que existe no repositório neste momento
 
@@ -158,6 +158,17 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [ ] Testar inclusão, edição, exclusão e persistência após fechar/reabrir o aplicativo.
 - [ ] Planejar exportação e exclusão integral dos dados pessoais antes de conectar serviços externos.
 
+### Etapa 2B — feed inicial com conteúdo real
+- [x] Substituir os cartões genéricos por uma seleção editorial de conteúdos baseados em fontes públicas.
+- [x] Preencher as categorias Descobertas, Conteúdos e Possibilidades.
+- [x] Exibir a instituição/publicação de origem nos cartões e detalhes.
+- [x] Permitir abrir a fonte original no navegador.
+- [x] Manter busca e salvamento na biblioteca para os novos itens.
+- [ ] Validar o novo APK no GitHub Actions.
+- [ ] Conferir visualmente no celular leitura, rolagem, busca, abertura de fontes e salvamento.
+- [ ] Reavaliar qualidade, diversidade e relevância da curadoria com uso real.
+- [ ] Evoluir de curadoria inicial fixa para atualização editorial e, depois, personalização explicável.
+
 ### Etapa 3 — backend, conta e sincronização
 - [ ] Escolher backend e banco de dados.
 - [ ] Implementar autenticação e sessão.
@@ -245,6 +256,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Protótipo web 0.1 | Provisório, não é o APK | Teste inicial de feed, busca, biblioteca, perfil e projetos no navegador |
 | Android 0.1 | Base compilada | Estrutura Kotlin, navegação inicial, busca, categorias, biblioteca local, projetos locais e primeiro APK de depuração gerado pelo Actions |
 | Perfil 0.2 | Compilado; testes funcionais pendentes | Memória pessoal local com categorias, origem das informações, edição e exclusão; build Android verde |
+| Feed 0.3 | Em validação | 10 itens de curadoria inicial em três categorias, resumos aprofundados e links para fontes externas; sem atualização automática ou IA de recomendação |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
@@ -252,6 +264,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - O primeiro build Android (run `48832938566`) concluiu com sucesso; compilação, verificação do APK e upload do artefato passaram. A validação web (run `48832938576`) também concluiu com sucesso.
 - A memória pessoal local foi incluída no commit `fe33474` e o build Android específico (run `48834402551`) concluiu com sucesso; o APK foi verificado e publicado como artefato `feedia-debug-apk`.
 - A validação do repositório (run `48834402528`) e a validação após atualização do README (run `48834450489`) também concluíram com sucesso.
+- O feed Android foi atualizado no commit `746e39b` (com ajuste de formatação em `62d4980`): 10 itens nas categorias Descobertas, Conteúdos e Possibilidades, com fontes da NASA, USGS e publicações científicas; o novo build ainda está em validação.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
