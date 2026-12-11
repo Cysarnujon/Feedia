@@ -177,8 +177,8 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [ ] Proteger segredos e credenciais no servidor.
 
 ### Etapa 4 — núcleo de conhecimento confiável
-- [ ] Modelar universos, assuntos, conceitos, fontes e relações.
-- [ ] Registrar origem, data, evidência e confiança das afirmações.
+- [x] Modelar universos, assuntos, conceitos, fontes e relações (fundação inicial sobre os 10 conteúdos do feed, com mapa por universo na Biblioteca).
+- [x] Registrar origem, data, evidência e confiança das afirmações (fonte/data no detalhe; confiança editorial Alta/Média).
 - [ ] Implementar pesquisa e páginas aprofundadas.
 - [ ] Tratar divergências e informações desatualizadas.
 - [ ] Permitir perguntas contextualizadas sobre o conteúdo.
@@ -258,6 +258,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Perfil 0.2 | Compilado; testes funcionais pendentes | Memória pessoal local com categorias, origem das informações, edição e exclusão; build Android verde |
 | Feed 0.3 | APK compilado; testes funcionais pendentes | 10 itens de curadoria inicial em três categorias, resumos aprofundados e links para fontes externas; sem atualização automática ou IA de recomendação |
 | Perfil 0.2.1 | Implementado; teste em aparelho pendente | Exportação dos dados pessoais locais em JSON (perfil, biblioteca e projetos) via compartilhar e exclusão integral com confirmação, na tela Perfil |
+| Conhecimento 0.4 | Fundação implementada; teste em aparelho pendente | Metadados de universo/conceitos/data/confiança dos 10 itens do feed, relações tipadas entre conteúdos (ex.: mesmo assunto, mesmo método) e mapa por universo na Biblioteca |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.

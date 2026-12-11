@@ -96,6 +96,40 @@ class MainActivity : Activity() {
             "NASA · estudo de K2-18 b", "https://science.nasa.gov/universe/exoplanets/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/")
     )
 
+    private data class KnowledgeMeta(val universe: String, val concepts: List<String>, val date: String, val confidence: String)
+    private data class KnowledgeRelation(val fromId: String, val toId: String, val label: String)
+
+    // Fundação da base de conhecimento (Etapa 4): universos, conceitos, data e confiança por conteúdo.
+    private val knowledgeMeta = mapOf(
+        "d1" to KnowledgeMeta("Ciência e Natureza", listOf("Órbita", "Defesa planetária", "Missão DART"), "06 mar 2026", "Alta"),
+        "d2" to KnowledgeMeta("Ciência e Natureza", listOf("Exoplanetas", "Atmosfera", "Telescópio Webb"), "11 set 2023", "Alta"),
+        "d3" to KnowledgeMeta("Ciência e Natureza", listOf("Sismologia", "Escala de magnitude"), "", "Alta"),
+        "d4" to KnowledgeMeta("Ciência e Natureza", listOf("Espectroscopia", "Atmosferas", "Trânsito planetário"), "", "Alta"),
+        "c1" to KnowledgeMeta("Aprendizagem", listOf("Prática de recuperação", "Memória", "Revisão científica"), "2021", "Alta"),
+        "c2" to KnowledgeMeta("Aprendizagem", listOf("Mapas conceituais", "Recuperação", "Estudo"), "2011", "Alta"),
+        "c3" to KnowledgeMeta("Ciência e Natureza", listOf("Telescópio Webb", "Espectroscopia", "Exoplanetas"), "", "Alta"),
+        "p1" to KnowledgeMeta("Ciência e Natureza", listOf("Missão DART", "Investigação", "Órbita"), "", "Média"),
+        "p2" to KnowledgeMeta("Aprendizagem", listOf("Prática de recuperação", "Autoavaliação"), "", "Média"),
+        "p3" to KnowledgeMeta("Aprendizagem", listOf("Fato vs hipótese", "Pensamento crítico", "Evidência"), "", "Média")
+    )
+    private val knowledgeRelations = listOf(
+        KnowledgeRelation("d1", "p1", "mesmo assunto: missão DART"),
+        KnowledgeRelation("d2", "c3", "mesmo instrumento: telescópio Webb"),
+        KnowledgeRelation("d2", "d4", "tema: atmosferas e espectroscopia"),
+        KnowledgeRelation("d2", "p3", "mesmo caso: K2-18 b"),
+        KnowledgeRelation("c1", "c2", "evidência relacionada: aprendizagem"),
+        KnowledgeRelation("c1", "p2", "prática relacionada: recuperação"),
+        KnowledgeRelation("c3", "d4", "método: espectroscopia")
+    )
+
+    private fun metaFor(item: Discovery): KnowledgeMeta =
+        knowledgeMeta[item.id] ?: KnowledgeMeta("Geral", listOf(item.type), "", "Média")
+
+    private fun relationsFor(item: Discovery): List<Pair<Discovery, String>> =
+        knowledgeRelations.filter { it.fromId == item.id || it.toId == item.id }.mapNotNull { rel ->
+            discoveries.firstOrNull { it.id == if (rel.fromId == item.id) rel.toId else rel.fromId }?.let { it to rel.label }
+        }
+
     private var page = Page.EXPLORE
     private var category = "Descobertas"
     private lateinit var root: LinearLayout
@@ -330,14 +364,7 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(ink)
             setBackgroundColor(Color.TRANSPARENT)
-            setOnClickListener {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle(item.title)
-                    .setMessage(item.detail + "\n\nFonte: " + item.sourceLabel)
-                    .setNeutralButton("Abrir fonte") { _, _ -> openSource(item.sourceUrl) }
-                    .setPositiveButton("Fechar", null)
-                    .show()
-            }
+            setOnClickListener { showDiscovery(item) }
         }, LinearLayout.LayoutParams(0, dp(42), 1f))
         actions.addView(Button(this).apply {
             text = if (savedIds().contains(item.id)) "Salvo ✓" else "＋ Salvar"
@@ -357,6 +384,28 @@ class MainActivity : Activity() {
             .apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) } }
     }
 
+    private fun showDiscovery(item: Discovery) {
+        val meta = metaFor(item)
+        val rels = relationsFor(item)
+        val relText = if (rels.isEmpty()) "sem relações registradas" else rels.joinToString("\n") { "• ${it.second}: ${it.first.title}" }
+        val msg = item.detail +
+            "\n\nUniverso: " + meta.universe +
+            "\nConceitos: " + meta.concepts.joinToString(", ") +
+            "\nData da fonte: " + meta.date.ifBlank { "não registrada" } +
+            "\nConfiança editorial: " + meta.confidence +
+            "\nRelações:\n" + relText +
+            "\n\nFonte: " + item.sourceLabel
+        val builder = AlertDialog.Builder(this@MainActivity)
+            .setTitle(item.title)
+            .setMessage(msg)
+            .setNeutralButton("Abrir fonte") { _, _ -> openSource(item.sourceUrl) }
+            .setPositiveButton("Fechar", null)
+        if (rels.isNotEmpty()) {
+            builder.setNegativeButton("Ver relacionado") { _, _ -> showDiscovery(rels.first().first) }
+        }
+        builder.show()
+    }
+
     private fun openSource(url: String) {
         runCatching {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -372,6 +421,17 @@ class MainActivity : Activity() {
         content.addView(label("SEU CONHECIMENTO, ORGANIZADO", 9, accent, true))
         content.addView(title("Minha biblioteca", 27))
         content.addView(body("Descobertas que você escolheu guardar."))
+        content.addView(space(14))
+        content.addView(label("MAPA DO CONHECIMENTO", 9, accent, true))
+        val savedForMap = discoveries.filter { savedIds().contains(it.id) }
+        knowledgeMeta.values.map { it.universe }.distinct().sorted().forEach { universe ->
+            val inFeed = discoveries.filter { metaFor(it).universe == universe }
+            val inSaved = savedForMap.filter { metaFor(it).universe == universe }
+            content.addView(body("$universe — ${inSaved.size} na sua biblioteca · ${inFeed.size} no feed"))
+            val conceitos = inSaved.flatMap { metaFor(it).concepts }.distinct()
+            if (conceitos.isNotEmpty()) content.addView(body("Conceitos salvos: " + conceitos.joinToString(", ")))
+        }
+        content.addView(body("Confiança editorial: Alta = fonte primária/oficial; Média = conteúdo derivado (desafio/exercício)."))
         content.addView(space(14))
         val saved = discoveries.filter { savedIds().contains(it.id) }
         if (saved.isEmpty()) content.addView(body("Sua biblioteca está vazia. Explore e salve algo para começar."))
