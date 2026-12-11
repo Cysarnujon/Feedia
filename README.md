@@ -268,6 +268,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - A validação do repositório (run `48834402528`) e a validação após atualização do README (run `48834450489`) também concluíram com sucesso.
 - O feed Android foi atualizado no commit `746e39b` (com ajuste de formatação em `62d4980`): 10 itens nas categorias Descobertas, Conteúdos e Possibilidades, com fontes da NASA, USGS e publicações científicas. O build Android `48835694022` concluiu com sucesso e gerou o artefato `feedia-debug-apk` (833.132 bytes).
 - Exportação (JSON via compartilhar) e exclusão integral dos dados pessoais locais foram implementadas na tela Perfil (commit `e514038`); o build Android run `48842533466` concluiu com sucesso e gerou o artefato `feedia-debug-apk`. Teste em aparelho real pendente.
+- Fundação do conhecimento (Etapa 4 inicial) implementada no commit `1a96417`: metadados de universo/conceitos/data/confiança dos 10 itens, relações tipadas entre conteúdos no detalhe e mapa por universo na Biblioteca; build Android run `48853398709` concluiu com sucesso. Teste em aparelho real pendente.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
