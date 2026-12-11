@@ -15,7 +15,6 @@ on:
       - "*.gradle.kts"
       - "gradle.properties"
       - ".github/workflows/android.yml"
-      - "README.md"
   workflow_dispatch:
 
 permissions:
