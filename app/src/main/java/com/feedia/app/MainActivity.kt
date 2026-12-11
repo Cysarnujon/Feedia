@@ -2,6 +2,8 @@ package com.feedia.app
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
+import android.net.Uri
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -31,7 +33,9 @@ class MainActivity : Activity() {
         val type: String,
         val title: String,
         val description: String,
-        val detail: String
+        val detail: String,
+        val sourceLabel: String,
+        val sourceUrl: String
     )
 
     private val ink = Color.rgb(39, 38, 35)
@@ -40,24 +44,56 @@ class MainActivity : Activity() {
     private val accent = Color.rgb(142, 113, 87)
     private val line = Color.rgb(231, 228, 221)
     private val discoveries = listOf(
-        Discovery("d1", "Descobertas", "CIÊNCIA", "A matemática escondida na música",
-            "Ritmo, frequência e padrões mostram conexões entre matemática e som.",
-            "Frequência descreve a repetição de uma onda sonora; ritmo organiza eventos no tempo. Explorar essas conexões ajuda a atravessar áreas do conhecimento."),
-        Discovery("d2", "Descobertas", "TECNOLOGIA", "Como agentes de IA trabalham em equipe",
-            "Sistemas especializados podem dividir tarefas e coordenar resultados.",
-            "Uma arquitetura multiagente distribui atividades entre componentes especializados. Um coordenador acompanha o objetivo, integra resultados e aplica validações."),
-        Discovery("d3", "Descobertas", "APRENDIZAGEM", "Aprender fazendo muda o conhecimento",
-            "Experiências práticas ajudam a transformar informação em capacidade.",
-            "Um ciclo de explicação, tentativa, feedback e revisão revela lacunas que o consumo passivo não mostra."),
-        Discovery("c1", "Conteúdos", "GUIA", "Explore produção musical",
-            "Um caminho inicial por ritmo, timbres, arranjo e mixagem.",
-            "Comece identificando andamento, bateria, baixo, harmonia e melodia. Depois recrie um trecho curto e compare o resultado."),
-        Discovery("c2", "Conteúdos", "MÉTODO", "Mapas de conhecimento",
-            "Organize conceitos e conexões para enxergar além de uma lista.",
-            "Um mapa representa conceitos como nós e relações nomeadas. As conexões precisam ter significado e contexto."),
-        Discovery("p1", "Possibilidades", "EXPERIMENTO", "Crie seu primeiro beat",
-            "Explore ritmo, organização sonora e criatividade em uma experiência pequena.",
-            "Escolha um andamento, construa uma bateria de quatro compassos, adicione baixo e um elemento melódico. Exporte uma versão simples e registre o que aprendeu.")
+        Discovery("d1", "Descobertas", "CIÊNCIA · ESPAÇO",
+            "Um impacto mudou a órbita de um asteroide — e também a do par ao redor do Sol",
+            "A missão DART não alterou apenas o movimento de Dimorphos em torno de Didymos. Uma análise publicada pela NASA em 2026 identificou uma pequena mudança também na órbita do sistema ao redor do Sol.",
+            "Em 2022, a missão DART colidiu deliberadamente com Dimorphos, a pequena lua do asteroide Didymos. Estudos posteriores mediram alterações no movimento do par. Uma pesquisa divulgada pela NASA em março de 2026 encontrou também uma mudança de uma fração de segundo no período orbital do sistema ao redor do Sol.\n\nPor que isso importa: uma mudança minúscula pode ser relevante quando existe muito tempo para acumular seu efeito. Mas desviar um asteroide depende de fatores como tamanho, composição, trajetória e antecedência do alerta. A missão foi uma demonstração tecnológica, não uma solução universal pronta.",
+            "NASA · 06 mar 2026", "https://www.nasa.gov/missions/dart/nasas-dart-mission-changed-orbit-of-asteroid-didymos-around-sun/"),
+        Discovery("d2", "Descobertas", "ASTRONOMIA",
+            "O que os gases de um planeta distante podem revelar?",
+            "O telescópio James Webb identificou metano e dióxido de carbono na atmosfera do exoplaneta K2-18 b. Isso ajuda a investigar sua composição, mas não comprova vida.",
+            "K2-18 b é um exoplaneta situado na chamada zona habitável de sua estrela. Observações do telescópio James Webb encontraram metano e dióxido de carbono em sua atmosfera. Esses dados são compatíveis com algumas hipóteses sobre um possível oceano sob uma atmosfera rica em hidrogênio.\n\nÉ importante separar evidência de interpretação: encontrar moléculas interessantes não significa detectar vida. A própria NASA descreve o cenário oceânico como uma possibilidade que precisa de mais investigação.",
+            "NASA · 11 set 2023", "https://science.nasa.gov/universe/exoplanets/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/"),
+        Discovery("d3", "Descobertas", "GEOCIÊNCIAS",
+            "A escala de terremotos não cresce de maneira comum",
+            "Na escala de magnitude, aumentar um número inteiro representa dez vezes mais amplitude medida no sismograma — não apenas um pouco mais.",
+            "A magnitude é calculada a partir de registros instrumentais e usa uma escala logarítmica. Segundo o Serviço Geológico dos Estados Unidos (USGS), cada aumento de uma unidade inteira corresponde a dez vezes a amplitude medida no sismograma.\n\nMagnitude e intensidade não são a mesma coisa: magnitude descreve o tamanho do terremoto; intensidade descreve os efeitos e a vibração sentidos em determinado local. Um mesmo terremoto pode produzir intensidades diferentes em lugares diferentes.",
+            "USGS · explicação técnica", "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity"),
+        Discovery("d4", "Descobertas", "TECNOLOGIA · CIÊNCIA",
+            "A luz funciona como uma impressão digital química",
+            "Ao separar a luz em comprimentos de onda, cientistas conseguem procurar padrões que indicam quais moléculas existem na atmosfera de um planeta.",
+            "Cada tipo de molécula absorve determinadas faixas de luz. Quando a luz de uma estrela atravessa a atmosfera de um planeta em trânsito, parte dela é absorvida. O telescópio registra o espectro e os pesquisadores comparam as regiões de absorção com padrões conhecidos.\n\nEssa técnica, chamada espectroscopia de transmissão, permite estudar atmosferas muito distantes sem precisar enviar uma sonda até elas. Os resultados dependem da qualidade dos dados e de modelos científicos; não são uma fotografia direta da atmosfera.",
+            "NASA · guia de espectroscopia", "https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-will-webb-study-exoplanets/"),
+        Discovery("c1", "Conteúdos", "APRENDIZAGEM · PESQUISA",
+            "Testar a própria memória pode ensinar mais do que reler",
+            "Uma revisão científica descreve como tentar recuperar uma informação da memória ajuda a retardar o esquecimento.",
+            "A prática de recuperação é o esforço de lembrar uma informação sem consultar imediatamente o material. Em vez de reler o mesmo texto várias vezes, feche a página e tente explicar os pontos principais, responder perguntas ou reconstruir o raciocínio.\n\nUma revisão publicada na Annual Review of Psychology descreve evidências de que praticar a recuperação depois de aprender pode melhorar a capacidade de lembrar no futuro. Isso não significa que reler seja inútil: os métodos podem ser combinados, de acordo com o objetivo e o assunto.",
+            "PubMed · revisão científica, 2021", "https://pubmed.ncbi.nlm.nih.gov/33006925/"),
+        Discovery("c2", "Conteúdos", "MÉTODO DE ESTUDO",
+            "Como transformar uma leitura em conhecimento recuperável",
+            "Uma experiência de pesquisa comparou estudar elaborando mapas conceituais com praticar a recuperação do conteúdo.",
+            "No estudo publicado na revista Science em 2011, participantes que praticaram recuperar informações apresentaram ganhos maiores de aprendizagem significativa do que participantes que fizeram estudo elaborativo com mapas conceituais naquela experiência.\n\nIsso não prova que mapas conceituais não funcionam. Mostra que organizar visualmente uma informação e conseguir recuperá-la da memória são atividades diferentes. Um bom método pode usar o mapa para estruturar relações e perguntas para verificar se você realmente consegue explicar essas relações sem olhar.",
+            "Science · estudo acadêmico, 2011", "https://pubmed.ncbi.nlm.nih.gov/21252317/"),
+        Discovery("c3", "Conteúdos", "ASTRONOMIA · EXPLICAÇÃO",
+            "Como descobrir a composição de um mundo que não podemos visitar",
+            "A NASA explica como o telescópio Webb compara a luz de uma estrela antes e durante a passagem de um exoplaneta.",
+            "Primeiro, os instrumentos medem o espectro da estrela. Depois, quando o planeta passa diante dela, parte da luz atravessa sua atmosfera antes de chegar ao telescópio. Certos comprimentos de onda são absorvidos por moléculas presentes nessa atmosfera.\n\nAo comparar as medições, os pesquisadores procuram essas marcas. É uma inferência baseada em medições, referências laboratoriais e modelos, e não uma coleta direta de amostras do planeta.",
+            "NASA · explicação do telescópio Webb", "https://science.nasa.gov/mission/webb/science-overview/science-explainers/spectroscopy-101-types-of-spectra-and-spectroscopy/"),
+        Discovery("p1", "Possibilidades", "DESAFIO · CIÊNCIA",
+            "Faça uma investigação com a missão DART",
+            "Use os dados públicos da NASA para explicar o que mudou depois do impacto e quais perguntas ainda permanecem.",
+            "Desafio prático:\n1. Leia a explicação da missão DART.\n2. Desenhe o sistema Didymos–Dimorphos antes e depois do impacto.\n3. Explique a diferença entre mudar a órbita de uma lua de asteroide e mudar a órbita do sistema ao redor do Sol.\n4. Escreva duas limitações que precisariam ser avaliadas antes de aplicar a técnica a outro asteroide.\n\nResultado esperado: uma página com desenho, explicação e fontes. Não é necessário conhecimento avançado de astronomia para começar.",
+            "NASA · missão DART", "https://science.nasa.gov/planetary-defense-dart/"),
+        Discovery("p2", "Possibilidades", "EXPERIMENTO · APRENDIZAGEM",
+            "Teste se você realmente aprendeu um assunto",
+            "Transforme um conteúdo que acabou de ler em três perguntas e tente respondê-las sem consultar o texto.",
+            "Experimento de 10 minutos:\n1. Escolha um conteúdo da categoria Descobertas.\n2. Feche a explicação e escreva três perguntas sobre ela.\n3. Responda com suas próprias palavras, sem olhar.\n4. Confira a fonte e marque o que ficou faltando.\n5. Tente novamente em outro dia e observe o que consegue recuperar.\n\nO objetivo é medir compreensão e lembrança, não velocidade de leitura. A prática de recuperação tem apoio em pesquisas sobre memória e aprendizagem.",
+            "PubMed · revisão sobre prática de recuperação", "https://pubmed.ncbi.nlm.nih.gov/33006925/"),
+        Discovery("p3", "Possibilidades", "DESAFIO · PENSAMENTO CRÍTICO",
+            "Separe fato, interpretação e hipótese",
+            "Escolha uma notícia científica e identifique o que foi medido, o que os pesquisadores inferem e o que ainda não está comprovado.",
+            "Use o caso do exoplaneta K2-18 b como exercício:\n• Fato observado: foram identificados sinais de metano e dióxido de carbono na atmosfera.\n• Interpretação: esses dados são compatíveis com alguns modelos de planeta com possível oceano.\n• O que não foi demonstrado: a existência de vida.\n\nMonte três colunas — Fato, Interpretação e Em aberto — e classifique cada afirmação do artigo. Esse exercício ajuda a ler ciência sem transformar uma hipótese em certeza.",
+            "NASA · estudo de K2-18 b", "https://science.nasa.gov/universe/exoplanets/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/")
     )
 
     private var page = Page.EXPLORE
@@ -237,6 +273,7 @@ class MainActivity : Activity() {
         content.addView(label("SEU ESPAÇO DE DESCOBERTA", 9, accent, true))
         content.addView(title("O que podemos descobrir hoje?", 27))
         content.addView(body("Conhecimento abre caminhos. Explore ideias, encontre conexões e transforme curiosidade em possibilidades."))
+        content.addView(label("CURADORIA INICIAL · FONTES PÚBLICAS E VERIFICÁVEIS", 9, muted, true))
         content.addView(space(18))
         val categories = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf("Descobertas", "Conteúdos", "Possibilidades").forEach { name ->
@@ -256,12 +293,12 @@ class MainActivity : Activity() {
         val results = discoveries.filter { it.category == category }.filter {
             q.isBlank() || (it.title + " " + it.description + " " + it.type).lowercase().contains(q)
         }
-        content.addView(label("RECOMENDAÇÕES PARA SEU CRESCIMENTO", 9, muted, true))
+        content.addView(label("CONTEÚDOS SELECIONADOS · ${results.size} ITENS", 9, muted, true))
         content.addView(space(8))
         if (results.isEmpty()) content.addView(body("Nenhum resultado. Experimente outra busca ou categoria."))
         results.forEach { content.addView(discoveryCard(it)) }
         content.addView(space(8))
-        content.addView(body("Esta primeira versão usa conteúdos demonstrativos. O algoritmo personalizado será desenvolvido nas próximas etapas."))
+        content.addView(body("Esta é uma seleção inicial de conteúdos reais com fontes externas. O feed ainda não é atualizado automaticamente e não usa recomendações personalizadas por IA."))
     }
 
     private fun discoveryCard(item: Discovery): View {
@@ -273,6 +310,7 @@ class MainActivity : Activity() {
         card.addView(label(item.type, 9, accent, true))
         card.addView(title(item.title, 18))
         card.addView(body(item.description))
+        card.addView(label("FONTE: ${item.sourceLabel}", 9, muted, true))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         actions.addView(Button(this).apply {
             text = "Explorar"
@@ -283,8 +321,9 @@ class MainActivity : Activity() {
             setOnClickListener {
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle(item.title)
-                    .setMessage(item.detail)
-                    .setPositiveButton("Entendi", null)
+                    .setMessage(item.detail + "\\n\\nFonte: " + item.sourceLabel)
+                    .setNeutralButton("Abrir fonte") { _, _ -> openSource(item.sourceUrl) }
+                    .setPositiveButton("Fechar", null)
                     .show()
             }
         }, LinearLayout.LayoutParams(0, dp(42), 1f))
@@ -304,6 +343,17 @@ class MainActivity : Activity() {
         card.addView(actions)
         return card.also { (it.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin = dp(10) }
             .apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) } }
+    }
+
+    private fun openSource(url: String) {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure {
+            AlertDialog.Builder(this)
+                .setMessage("Não foi possível abrir a fonte neste momento.")
+                .setPositiveButton("OK", null)
+                .show()
+        }
     }
 
     private fun renderLibrary() {
