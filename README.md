@@ -4,7 +4,24 @@
 
 ## A proposta do aplicativo
 
-O **Feedia** é uma plataforma de inteligência pessoal criada para ampliar o potencial humano e a capacidade de realizar. O aplicativo conecta descoberta, conhecimento, aprendizagem, desenvolvimento de habilidades e realização de projetos, ajudando cada pessoa a descobrir capacidades e possibilidades que talvez ainda nem saiba que possui.
+O **Feedia** é uma plataforma de inteligência pessoal criada para ampliar o potencial humano e a capacidade de realizar. Seu elemento central é um **algoritmo orientado ao crescimento individual**, projetado para compreender a evolução de cada pessoa e ajudá-la a descobrir e desenvolver capacidades, conhecimentos e possibilidades que talvez ainda nem saiba que possui.
+
+### O algoritmo de crescimento individual — núcleo do Feedia
+
+O principal mecanismo do Feedia será um algoritmo que aprende continuamente com os interesses, conhecimentos, habilidades, experiências, objetivos, dificuldades e resultados de cada pessoa. Com esse entendimento, ele identifica lacunas, conexões e possibilidades de desenvolvimento e recomenda próximos passos que possam contribuir para a evolução individual.
+
+O objetivo não é simplesmente prever o que a pessoa quer consumir ou mantê-la engajada. É identificar **o que pode ajudá-la a crescer**: novos assuntos para descobrir, conhecimentos para aprofundar, habilidades para desenvolver, experiências para realizar e oportunidades para explorar.
+
+Esse algoritmo deverá:
+- Construir gradualmente uma compreensão individual, sem impor um perfil fixo ou limitar o potencial da pessoa.
+- Equilibrar interesses conhecidos com descobertas inesperadas e novos campos de conhecimento.
+- Identificar conhecimentos, habilidades e experiências que podem ampliar as capacidades da pessoa.
+- Recomendar conteúdos, desafios, experiências e projetos considerando o momento e a evolução individual.
+- Aprender com resultados reais, feedback e habilidades demonstradas, não apenas com cliques ou tempo de tela.
+- Explicar os motivos das recomendações, reconhecer incertezas e permitir que a pessoa corrija sua compreensão.
+- Respeitar a autonomia, os objetivos e as escolhas de cada indivíduo.
+
+Os módulos do Feedia — Descobertas, Conhecimento, Biblioteca, Mapas, Laboratório e Realização — funcionarão de forma integrada como instrumentos desse algoritmo. O sistema não deve definir um modelo universal de sucesso: deve ajudar cada pessoa a descobrir e construir seu próprio caminho de desenvolvimento.
 
 A ideia é acompanhar a pessoa em um ciclo contínuo:
 
