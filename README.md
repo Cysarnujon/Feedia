@@ -64,9 +64,9 @@ A IA pode cometer erros e alucinar. Por isso, o Feedia deverá:
 
 ## Estado atual do projeto
 
-**Estado atual: base Android nativa compilada com sucesso; memória pessoal local em implementação e validação.**
+**Estado atual: memória pessoal local implementada e APK compilado com sucesso; testes funcionais em aparelho real pendentes.**
 
-O conceito do produto e suas principais decisões já foram registrados. A estrutura inicial do aplicativo Android nativo em Kotlin foi criada. O primeiro APK de depuração foi compilado e enviado como artefato pelo GitHub Actions. A memória pessoal editável está sendo implementada com armazenamento local; ainda precisa passar pelo build e por testes de uso e instalação em aparelho real. A experiência web anterior continua sendo apenas uma referência provisória, não o produto final.
+O conceito do produto e suas principais decisões já foram registrados. A estrutura inicial do aplicativo Android nativo em Kotlin foi criada. O primeiro APK de depuração foi compilado e enviado como artefato pelo GitHub Actions. A memória pessoal editável está implementada com armazenamento local e passou pela compilação do APK no GitHub Actions. Ainda precisa passar por testes de uso (inclusão, edição, exclusão e persistência) e instalação em aparelho real. A experiência web anterior continua sendo apenas uma referência provisória, não o produto final.
 
 ### O que existe no repositório neste momento
 
@@ -154,7 +154,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [x] Distinguir informações declaradas, capacidades demonstradas e hipóteses da IA.
 - [x] Permitir editar e excluir registros pessoais.
 - [x] Persistir os registros localmente no aparelho.
-- [ ] Validar o build Android após a implementação.
+- [x] Validar o build Android após a implementação.
 - [ ] Testar inclusão, edição, exclusão e persistência após fechar/reabrir o aplicativo.
 - [ ] Planejar exportação e exclusão integral dos dados pessoais antes de conectar serviços externos.
 
@@ -244,13 +244,14 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Planejamento | Registrado | Conceito, ciclo do produto, experiência e arquitetura híbrida |
 | Protótipo web 0.1 | Provisório, não é o APK | Teste inicial de feed, busca, biblioteca, perfil e projetos no navegador |
 | Android 0.1 | Base compilada | Estrutura Kotlin, navegação inicial, busca, categorias, biblioteca local, projetos locais e primeiro APK de depuração gerado pelo Actions |
-| Perfil 0.2 | Em validação | Memória pessoal local com categorias, origem das informações, edição e exclusão; aguardando build e testes funcionais |
+| Perfil 0.2 | Compilado; testes funcionais pendentes | Memória pessoal local com categorias, origem das informações, edição e exclusão; build Android verde |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
 - O projeto Android nativo e o workflow de compilação foram adicionados à `main`.
 - O primeiro build Android (run `48832938566`) concluiu com sucesso; compilação, verificação do APK e upload do artefato passaram. A validação web (run `48832938576`) também concluiu com sucesso.
-- A memória pessoal local está sendo desenvolvida; o build específico dessa mudança ainda precisa ser validado.
+- A memória pessoal local foi incluída no commit `fe33474` e o build Android específico (run `48834402551`) concluiu com sucesso; o APK foi verificado e publicado como artefato `feedia-debug-apk`.
+- A validação do repositório (run `48834402528`) e a validação após atualização do README (run `48834450489`) também concluíram com sucesso.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
