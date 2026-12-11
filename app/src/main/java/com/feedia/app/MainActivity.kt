@@ -321,7 +321,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle(item.title)
-                    .setMessage(item.detail + "\\n\\nFonte: " + item.sourceLabel)
+                    .setMessage(item.detail + "\n\nFonte: " + item.sourceLabel)
                     .setNeutralButton("Abrir fonte") { _, _ -> openSource(item.sourceUrl) }
                     .setPositiveButton("Fechar", null)
                     .show()
