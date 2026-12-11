@@ -99,6 +99,7 @@ O produto deve ajudar a pessoa a:
 - [x] Adicionar interesses, conhecimentos e habilidades manualmente.
 - [x] Persistência local pelo armazenamento do navegador (`localStorage`).
 - [x] Layout adaptado para telas menores.
+- [x] Workflow inicial do GitHub Actions para validar arquivos, referências e sintaxe JavaScript.
 - [x] Avisos explícitos de que os conteúdos são demonstrativos e não vêm de uma IA conectada.
 
 ### Arquivos atuais
@@ -211,12 +212,13 @@ Nenhuma tecnologia ou fornecedor está definitivamente escolhido. A seleção de
 
 | Versão | Estado | Entrega |
 |---|---|---|
-| 0.1 | Em validação | Primeira experiência web local: exploração, busca, biblioteca, perfil e projetos simples |
+| 0.1 | Implementada; validação automatizada pendente | Primeira experiência web local: exploração, busca, biblioteca, perfil e projetos simples |
 
 ### Registro de trabalho
 - **Início do projeto:** definição do conceito, ciclo Descobrir → Compreender → Desenvolver → Realizar e arquitetura híbrida.
 - **Primeira implementação:** estrutura web responsiva e funcionalidades locais demonstrativas.
-- **Próximo marco:** testar a v0.1, corrigir problemas e preparar publicação acessível.
+- **Validação técnica inicial:** sintaxe de `app.js` conferida; referências de CSS/JS e quatro telas principais conferidas. O workflow foi criado e está ativo, mas ainda não apareceu uma execução no GitHub Actions.
+- **Próximo marco:** obter uma execução verde do workflow, testar a interface em navegador real, corrigir problemas e preparar publicação acessível.
 
 ---
 
