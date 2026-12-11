@@ -217,7 +217,7 @@ Nenhuma tecnologia ou fornecedor está definitivamente escolhido. A seleção de
 ### Registro de trabalho
 - **Início do projeto:** definição do conceito, ciclo Descobrir → Compreender → Desenvolver → Realizar e arquitetura híbrida.
 - **Primeira implementação:** estrutura web responsiva e funcionalidades locais demonstrativas.
-- **Validação técnica inicial:** sintaxe de `app.js` conferida; referências de CSS/JS e quatro telas principais conferidas. O workflow foi criado e está ativo, mas ainda não apareceu uma execução no GitHub Actions.
+- **Validação técnica inicial:** sintaxe de `app.js` conferida; referências de CSS/JS e quatro telas principais conferidas. O workflow do GitHub Actions executou com sucesso (run #2, validação dos arquivos e sintaxe).
 - **Próximo marco:** obter uma execução verde do workflow, testar a interface em navegador real, corrigir problemas e preparar publicação acessível.
 
 ---
