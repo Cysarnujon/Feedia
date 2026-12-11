@@ -64,9 +64,9 @@ A IA pode cometer erros e alucinar. Por isso, o Feedia deverá:
 
 ## Estado atual do projeto
 
-**Estado atual: primeira base Android nativa criada; primeiro APK em compilação/validação.**
+**Estado atual: base Android nativa compilada com sucesso; memória pessoal local em implementação e validação.**
 
-O conceito do produto e suas principais decisões já foram registrados. A estrutura inicial do aplicativo Android nativo em Kotlin foi criada, com navegação principal e funcionalidades locais iniciais. O primeiro build Android está sendo validado no GitHub Actions; ainda não declarar o APK como funcional até a conclusão da compilação e do teste de instalação. A experiência web anterior continua sendo apenas uma referência provisória, não o produto final.
+O conceito do produto e suas principais decisões já foram registrados. A estrutura inicial do aplicativo Android nativo em Kotlin foi criada. O primeiro APK de depuração foi compilado e enviado como artefato pelo GitHub Actions. A memória pessoal editável está sendo implementada com armazenamento local; ainda precisa passar pelo build e por testes de uso e instalação em aparelho real. A experiência web anterior continua sendo apenas uma referência provisória, não o produto final.
 
 ### O que existe no repositório neste momento
 
@@ -148,13 +148,15 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [x] Configurar GitHub Actions para compilar e publicar o APK como artefato.
 - [ ] Testar instalação e abertura em aparelho Android real.
 
-### Etapa 2 — primeira versão utilizável
-- [ ] Implementar a tela Explorar com as três categorias.
-- [ ] Implementar busca e páginas de detalhes.
-- [ ] Criar biblioteca local persistente.
-- [ ] Criar perfil inicial e área de projetos.
-- [ ] Tratar estados vazios, erros, carregamento e navegação.
-- [ ] Testar em diferentes tamanhos de tela e versões Android.
+### Etapa 2 — perfil e memória individual
+- [x] Criar área de perfil dentro do aplicativo Android.
+- [x] Permitir registrar interesses, conhecimentos, habilidades, objetivos, experiências e dificuldades.
+- [x] Distinguir informações declaradas, capacidades demonstradas e hipóteses da IA.
+- [x] Permitir editar e excluir registros pessoais.
+- [x] Persistir os registros localmente no aparelho.
+- [ ] Validar o build Android após a implementação.
+- [ ] Testar inclusão, edição, exclusão e persistência após fechar/reabrir o aplicativo.
+- [ ] Planejar exportação e exclusão integral dos dados pessoais antes de conectar serviços externos.
 
 ### Etapa 3 — backend, conta e sincronização
 - [ ] Escolher backend e banco de dados.
@@ -241,12 +243,14 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 |---|---|---|
 | Planejamento | Registrado | Conceito, ciclo do produto, experiência e arquitetura híbrida |
 | Protótipo web 0.1 | Provisório, não é o APK | Teste inicial de feed, busca, biblioteca, perfil e projetos no navegador |
-| Android 0.1 | Em implementação | Estrutura Kotlin, navegação inicial, busca, categorias, biblioteca local e projetos locais; build do primeiro APK em validação |
+| Android 0.1 | Base compilada | Estrutura Kotlin, navegação inicial, busca, categorias, biblioteca local, projetos locais e primeiro APK de depuração gerado pelo Actions |
+| Perfil 0.2 | Em validação | Memória pessoal local com categorias, origem das informações, edição e exclusão; aguardando build e testes funcionais |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
 - O projeto Android nativo e o workflow de compilação foram adicionados à `main`.
-- O build inicial do APK está em validação; só será considerado concluído após artefato gerado e verificações do Actions.
+- O primeiro build Android (run `48832938566`) concluiu com sucesso; compilação, verificação do APK e upload do artefato passaram. A validação web (run `48832938576`) também concluiu com sucesso.
+- A memória pessoal local está sendo desenvolvida; o build específico dessa mudança ainda precisa ser validado.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
