@@ -1,0 +1,43 @@
+name: Validate Feedia
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate application files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check required files
+        run: |
+          test -s index.html
+          test -s styles.css
+          test -s app.js
+          test -s README.md
+
+      - name: Check JavaScript syntax
+        run: node --check app.js
+
+      - name: Check HTML asset references
+        run: |
+          grep -q 'href="styles.css"' index.html
+          grep -q 'src="app.js"' index.html
+          grep -q 'id="view-explore"' index.html
+          grep -q 'id="view-library"' index.html
+          grep -q 'id="view-projects"' index.html
+          grep -q 'id="view-profile"' index.html
