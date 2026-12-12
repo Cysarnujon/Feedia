@@ -1088,11 +1088,8 @@ class MainActivity : Activity() {
                 aiStatus.text = "Gerando etapas com a IA local..."
                 val existentes = project.steps.joinToString(", ") { it.text }
                 val usuario = "Projeto: ${project.name}" +
-                    (if (existentes.isNotBlank()) "
-Etapas já existentes (não repetir): $existentes" else "
-Etapas já existentes: nenhuma") +
-                    "
-Gere até 8 etapas práticas e acionáveis para executar este projeto/ideia."
+                    (if (existentes.isNotBlank()) "\nEtapas já existentes (não repetir): $existentes" else "\nEtapas já existentes: nenhuma") +
+                    "\nGere até 8 etapas práticas e acionáveis para executar este projeto/ideia."
                 Thread {
                     try {
                         val resp = askOllamaPrompt(
@@ -1109,8 +1106,7 @@ Gere até 8 etapas práticas e acionáveis para executar este projeto/ideia."
                                 aiStatus.text = ""
                                 AlertDialog.Builder(this@MainActivity)
                                     .setTitle("Etapas geradas — ${project.name}")
-                                    .setMessage(novas.mapIndexed { i, t -> "${i + 1}. $t" }.joinToString("
-"))
+                                    .setMessage(novas.mapIndexed { i, t -> "${i + 1}. $t" }.joinToString("\n"))
                                     .setNegativeButton("Cancelar", null)
                                     .setPositiveButton("Adicionar todas") { _, _ ->
                                         val atual = projects()
