@@ -148,6 +148,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [x] Configurar GitHub Actions para compilar e publicar o APK como artefato.
 - [x] Experiência inicial do Explorar: saudação por horário, “Continue de onde parou” (tentativa/projeto), destaque do dia e recomendações acima do feed.
   - [x] Filtros por universo no Explorar (Todos/Ciência e Natureza/Aprendizagem) e busca incluindo universo e conceitos.
+  - [x] Persistir onde parou (última aba, categoria e filtro de universo) ao reabrir o app.
 - [ ] Testar instalação e abertura em aparelho Android real.
 
 ### Etapa 2 — perfil e memória individual
@@ -276,6 +277,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Projetos 0.7d | Base inicial implementada; teste em aparelho pendente | Versões de arquivo por projeto (mesmo nome → v2, v3…) no card, no histórico e na exportação |
 | Explorar 1.1 | Base inicial implementada; teste em aparelho pendente | Experiência de entrada do Explorar: saudação por horário, continue de onde parou, destaque do dia e recomendações acima do feed |
 | Explorar 1.2 | Base inicial implementada; teste em aparelho pendente | Filtros por universo no Explorar (Todos/Ciência e Natureza/Aprendizagem) e busca incluindo universo/conceitos |
+| Explorar 1.3 | Base inicial implementada; teste em aparelho pendente | Persistência da posição no app (aba, categoria e filtro de universo) ao reabrir |
 | Conhecimento 0.4 | Fundação implementada; teste em aparelho pendente | Metadados de universo/conceitos/data/confiança dos 10 itens do feed, relações tipadas entre conteúdos (ex.: mesmo assunto, mesmo método) e mapa por universo na Biblioteca |
 | Conhecimento 0.5 | Implementado; teste em aparelho pendente | Página de detalhe do conteúdo (metadados, relações navegáveis, fonte) com pergunta à IA local via Ollama no PC, restrita ao conteúdo aberto |
 | Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |

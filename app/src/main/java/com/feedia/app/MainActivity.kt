@@ -507,8 +507,22 @@ class MainActivity : Activity() {
         renderContent()
     }
 
+    private fun persistUiState() {
+        prefs.edit()
+            .putString("ui_page", page.name)
+            .putString("ui_category", category)
+            .putString("ui_universe", universeFilter)
+            .apply()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val paginaSalva = runCatching { Page.valueOf(prefs.getString("ui_page", Page.EXPLORE.name) ?: Page.EXPLORE.name) }.getOrDefault(Page.EXPLORE)
+        page = if (paginaSalva == Page.DETAIL) Page.EXPLORE else paginaSalva
+        val categoriaSalva = prefs.getString("ui_category", category) ?: category
+        if (categoriaSalva in listOf("Descobertas", "Conteúdos", "Possibilidades")) category = categoriaSalva
+        val universoSalvo = prefs.getString("ui_universe", "Todos") ?: "Todos"
+        universeFilter = if (universoSalvo == "Todos" || discoveries.any { metaFor(it).universe == universoSalvo }) universoSalvo else "Todos"
         window.statusBarColor = paper
         window.navigationBarColor = paper
         window.decorView.systemUiVisibility =
@@ -583,6 +597,7 @@ class MainActivity : Activity() {
                 setBackgroundColor(Color.TRANSPARENT)
                 setOnClickListener {
                     page = tabPage
+                    persistUiState()
                     search.visibility = if (page == Page.EXPLORE) View.VISIBLE else View.GONE
                     render()
                 }
@@ -748,7 +763,7 @@ class MainActivity : Activity() {
                 isAllCaps = false
                 setTextColor(if (category == name) Color.WHITE else ink)
                 background = rounded(if (category == name) ink else Color.WHITE, line, 18)
-                setOnClickListener { category = name; renderContent() }
+                setOnClickListener { category = name; persistUiState(); renderContent() }
             }
             categories.addView(b, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(4) })
         }
@@ -762,7 +777,7 @@ class MainActivity : Activity() {
                 isAllCaps = false
                 setTextColor(if (universeFilter == name) Color.WHITE else ink)
                 background = rounded(if (universeFilter == name) ink else Color.WHITE, line, 18)
-                setOnClickListener { universeFilter = name; renderContent() }
+                setOnClickListener { universeFilter = name; persistUiState(); renderContent() }
             }
             universeRow.addView(b, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(4) })
         }
