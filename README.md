@@ -207,6 +207,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
   - [x] Base inicial: projetos com etapas marcáveis, progresso, data de criação e exclusão (migra projetos antigos só com nome).
   - [x] Arquivos anexados por projeto via seletor do sistema (permissão persistida de leitura, abrir/remover) e histórico de eventos do projeto (criação, etapas e arquivos).
 - [ ] Transformar ideias em planos executáveis.
+  - [x] Gerar etapas com IA local a partir do nome do projeto (confirmação antes de adicionar; sem repetir etapas existentes).
 - [ ] Pesquisar oportunidades e necessidades reais com fontes.
 - [ ] Apoiar a criação de produtos, serviços e soluções.
 - [ ] Confirmação humana e auditoria para ações externas.
@@ -271,6 +272,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Laboratório 0.6b | Base inicial implementada; teste em aparelho pendente | Papéis de instrutora e avaliadora (IA local sobre a tentativa + conteúdo de referência) por tentativa registrada |
 | Projetos 0.7 | Base inicial implementada; teste em aparelho pendente | Projetos estruturados: etapas marcáveis com progresso, data de criação e exclusão (arquivos/versões/histórico ainda pendentes) |
 | Projetos 0.7b | Base inicial implementada; teste em aparelho pendente | Arquivos anexados por projeto (seletor do sistema com permissão persistida) e histórico de eventos; versões de arquivo ainda pendentes |
+| Projetos 0.7c | Base inicial implementada; teste em aparelho pendente | Gerar etapas com IA local (Ollama no PC) a partir da ideia do projeto, com confirmação antes de adicionar |
 | Mapa 0.9 | Base inicial implementada; teste em aparelho pendente | Aba Mapa visual: nós por universo, linhas das relações registradas, toque abre o detalhe; mesma base da Biblioteca |
 | Descoberta 0.5 | Base inicial implementada; teste em aparelho pendente | Recomendações locais explicáveis no Explorar (perfil/biblioteca/experimentos/feedback), sem IA nem nuvem |
 | Conhecimento 0.5b | Base inicial implementada; teste em aparelho pendente | Notas de divergência/limite e de atualização por conteúdo no detalhe; selo “verificar na fonte” nos cards sem data registrada |

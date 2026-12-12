@@ -698,6 +698,20 @@ class MainActivity : Activity() {
         return askOllamaPrompt(baseRaw, model, sistema, usuario)
     }
 
+    private fun parseGeneratedSteps(resp: String, project: Project): List<String> {
+        val existentes = project.steps.map { it.text.trim().lowercase() }.toSet()
+        val resultado = mutableListOf<String>()
+        resp.lineSequence().forEach { raw ->
+            if (resultado.size < 8) {
+                val limpa = raw.trim().replace(Regex("^\\d+[.)]\\s*"), "").trim().trim('-', '•', '*', ' ').trim()
+                if (limpa.length >= 4 && !existentes.contains(limpa.lowercase()) && !resultado.any { it.equals(limpa, true) }) {
+                    resultado += limpa
+                }
+            }
+        }
+        return resultado
+    }
+
     private fun renderDetail() {
         val item = discoveries.firstOrNull { it.id == detailId }
         if (item == null) {
@@ -1013,6 +1027,7 @@ class MainActivity : Activity() {
                     card.addView(cb)
                 }
             }
+            val aiStatus = body("")
             val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             actions.addView(Button(this@MainActivity).apply {
                 text = "＋ Etapa"
@@ -1056,6 +1071,67 @@ class MainActivity : Activity() {
                     startActivityForResult(pick, 4107)
                 }
             }, LinearLayout.LayoutParams(0, dp(40), 1f))
+            val gerarBtn = Button(this@MainActivity).apply {
+                text = "Gerar etapas (IA)"
+                isAllCaps = false
+                textSize = 11f
+                setTextColor(ink)
+                setBackgroundColor(Color.TRANSPARENT)
+            }
+            gerarBtn.setOnClickListener {
+                val url = aiUrl()
+                if (url.isBlank()) {
+                    aiStatus.text = "Configure o endereço do Ollama no Perfil → IA Local e salve."
+                    return@setOnClickListener
+                }
+                gerarBtn.isEnabled = false
+                aiStatus.text = "Gerando etapas com a IA local..."
+                val existentes = project.steps.joinToString(", ") { it.text }
+                val usuario = "Projeto: ${project.name}" +
+                    (if (existentes.isNotBlank()) "
+Etapas já existentes (não repetir): $existentes" else "
+Etapas já existentes: nenhuma") +
+                    "
+Gere até 8 etapas práticas e acionáveis para executar este projeto/ideia."
+                Thread {
+                    try {
+                        val resp = askOllamaPrompt(
+                            url, aiModel(),
+                            "Você é um planejador de projetos do Feedia. Responda SOMENTE com uma lista numerada (1., 2., ...) de até 8 etapas curtas e acionáveis em português brasileiro para executar o projeto/ideia informado. Sem introdução, sem conclusão, sem explicações; uma etapa por linha.",
+                            usuario
+                        )
+                        val novas = parseGeneratedSteps(resp, project)
+                        runOnUiThread {
+                            gerarBtn.isEnabled = true
+                            if (novas.isEmpty()) {
+                                aiStatus.text = "A IA não retornou etapas utilizáveis. Tente de novo ou adicione manualmente com + Etapa."
+                            } else {
+                                aiStatus.text = ""
+                                AlertDialog.Builder(this@MainActivity)
+                                    .setTitle("Etapas geradas — ${project.name}")
+                                    .setMessage(novas.mapIndexed { i, t -> "${i + 1}. $t" }.joinToString("
+"))
+                                    .setNegativeButton("Cancelar", null)
+                                    .setPositiveButton("Adicionar todas") { _, _ ->
+                                        val atual = projects()
+                                        atual.firstOrNull { it.id == project.id }?.let { alvo ->
+                                            novas.forEach { texto -> alvo.steps.add(ProjectStep(UUID.randomUUID().toString(), texto, false)) }
+                                            alvo.history.add(ProjectHistory(UUID.randomUUID().toString(), "Etapas geradas pela IA: ${novas.size} adicionadas", System.currentTimeMillis()))
+                                        }
+                                        saveProjects(atual)
+                                        renderContent()
+                                    }.show()
+                            }
+                        }
+                    } catch (e: Exception) {
+                        runOnUiThread {
+                            gerarBtn.isEnabled = true
+                            aiStatus.text = "Não consegui falar com o Ollama do PC: ${e.message}"
+                        }
+                    }
+                }.start()
+            }
+            actions.addView(gerarBtn)
             actions.addView(Button(this@MainActivity).apply {
                 text = "Excluir projeto"
                 isAllCaps = false
@@ -1075,6 +1151,7 @@ class MainActivity : Activity() {
                 }
             })
             card.addView(actions)
+            card.addView(aiStatus)
             if (project.files.isNotEmpty()) {
                 card.addView(label("ARQUIVOS · ${project.files.size}", 9, accent, true))
                 project.files.forEach { file ->
