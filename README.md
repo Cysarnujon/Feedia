@@ -323,6 +323,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - Experiência de entrada do Explorar (Etapa 1.1) implementada no commit `73973e3`: saudação por horário, “Continue de onde parou” (última tentativa/projeto ativo), destaque do dia rotativo e recomendações acima do feed; build Android run `48938127932` concluiu com sucesso. Teste em aparelho real pendente.
 - Filtros por universo no Explorar (Etapa 1.2) implementados no commit `af26dc2`: chips Todos/Ciência e Natureza/Aprendizagem filtram o feed e a busca passa a incluir universo/conceitos; build Android run `48938496253` concluiu com sucesso. Teste em aparelho real pendente.
 - Persistir onde parou (Etapa 1.3) implementado no commit `3a250b7`: última aba, categoria e filtro de universo são restaurados ao reabrir o app (detalhe transitório volta para o Explorar); build Android run `48940249481` concluiu com sucesso. Teste em aparelho real pendente.
+- Busca global no Explorar (Etapa 1.4) implementada nos commits `fb64b62`/`70e29b2`: com termo digitado, resultado em todas as categorias (respeitando o filtro de universo), contador de resultados e recomendações ocultas durante a busca; build Android run `48941388732` concluiu com sucesso. Teste em aparelho real pendente.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
