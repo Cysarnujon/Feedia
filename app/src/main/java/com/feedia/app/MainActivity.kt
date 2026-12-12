@@ -43,7 +43,7 @@ class MainActivity : Activity() {
     private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE, DETAIL, MAP }
     private data class ProfileEntry(val id: String, val type: String, val evidence: String, val text: String, val createdAt: Long)
     private data class ProjectStep(val id: String, val text: String, val done: Boolean)
-    private data class ProjectFile(val id: String, val name: String, val uri: String, val addedAt: Long)
+    private data class ProjectFile(val id: String, val name: String, val uri: String, val addedAt: Long, val version: Int = 1)
     private data class ProjectHistory(val id: String, val text: String, val createdAt: Long)
     private data class Project(val id: String, val name: String, val createdAt: Long, val steps: MutableList<ProjectStep>, val files: MutableList<ProjectFile>, val history: MutableList<ProjectHistory>)
     private data class Discovery(
@@ -194,7 +194,9 @@ class MainActivity : Activity() {
                 val filesJson = item.optJSONArray("files") ?: JSONArray()
                 val files = MutableList(filesJson.length()) { j ->
                     val f = filesJson.optJSONObject(j) ?: JSONObject()
-                    ProjectFile(f.optString("id").ifBlank { "arquivo-$i-$j" }, f.optString("name"), f.optString("uri"), f.optLong("addedAt"))
+                    val nomeF = f.optString("name")
+                    val versaoF = f.optInt("version", 0).takeIf { it > 0 } ?: (0 until j).count { filesJson.optJSONObject(it)?.optString("name") == nomeF } + 1
+                    ProjectFile(f.optString("id").ifBlank { "arquivo-$i-$j" }, nomeF, f.optString("uri"), f.optLong("addedAt"), versaoF)
                 }
                 val historyJson = item.optJSONArray("history") ?: JSONArray()
                 val history = MutableList(historyJson.length()) { j ->
@@ -213,7 +215,7 @@ class MainActivity : Activity() {
             val steps = JSONArray()
             p.steps.forEach { s -> steps.put(JSONObject().put("id", s.id).put("text", s.text).put("done", s.done)) }
             val files = JSONArray()
-            p.files.forEach { f -> files.put(JSONObject().put("id", f.id).put("name", f.name).put("uri", f.uri).put("addedAt", f.addedAt)) }
+            p.files.forEach { f -> files.put(JSONObject().put("id", f.id).put("name", f.name).put("uri", f.uri).put("addedAt", f.addedAt).put("version", f.version)) }
             val history = JSONArray()
             p.history.forEach { h -> history.put(JSONObject().put("id", h.id).put("text", h.text).put("createdAt", h.createdAt)) }
             json.put(JSONObject().put("id", p.id).put("name", p.name).put("createdAt", p.createdAt).put("steps", steps).put("files", files).put("history", history))
@@ -495,8 +497,10 @@ class MainActivity : Activity() {
         val nome = displayNameFor(uri) ?: uri.lastPathSegment ?: "Arquivo"
         val atual = projects()
         val alvo = atual.firstOrNull { it.id == projectId } ?: return
-        alvo.files.add(ProjectFile(UUID.randomUUID().toString(), nome, uri.toString(), System.currentTimeMillis()))
-        alvo.history.add(ProjectHistory(UUID.randomUUID().toString(), "Arquivo anexado: $nome", System.currentTimeMillis()))
+        val versao = alvo.files.count { it.name == nome } + 1
+        val nomeExibicao = if (versao > 1) "$nome (v$versao)" else nome
+        alvo.files.add(ProjectFile(UUID.randomUUID().toString(), nome, uri.toString(), System.currentTimeMillis(), versao))
+        alvo.history.add(ProjectHistory(UUID.randomUUID().toString(), "Arquivo anexado: $nomeExibicao", System.currentTimeMillis()))
         saveProjects(atual)
         renderContent()
     }
@@ -1307,8 +1311,9 @@ class MainActivity : Activity() {
             if (project.files.isNotEmpty()) {
                 card.addView(label("ARQUIVOS · ${project.files.size}", 9, accent, true))
                 project.files.forEach { file ->
+                    val nomeExibicao = if (file.version > 1) "${file.name} · v${file.version}" else file.name
                     val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                    row.addView(body(file.name), LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(body(nomeExibicao), LinearLayout.LayoutParams(0, -2, 1f))
                     row.addView(Button(this@MainActivity).apply {
                         text = "Abrir"
                         isAllCaps = false
@@ -1334,13 +1339,13 @@ class MainActivity : Activity() {
                         setOnClickListener {
                             AlertDialog.Builder(this@MainActivity)
                                 .setTitle("Remover arquivo?")
-                                .setMessage("“${file.name}” sairá do projeto (o arquivo original no Android não é apagado).")
+                                .setMessage("“$nomeExibicao” sairá do projeto (o arquivo original no Android não é apagado).")
                                 .setNegativeButton("Cancelar", null)
                                 .setPositiveButton("Remover") { _, _ ->
                                     val atual = projects()
                                     atual.firstOrNull { it.id == project.id }?.let { alvo ->
                                         alvo.files.removeAll { it.id == file.id }
-                                        alvo.history.add(ProjectHistory(UUID.randomUUID().toString(), "Arquivo removido: ${file.name}", System.currentTimeMillis()))
+                                        alvo.history.add(ProjectHistory(UUID.randomUUID().toString(), "Arquivo removido: $nomeExibicao", System.currentTimeMillis()))
                                     }
                                     saveProjects(atual)
                                     renderContent()

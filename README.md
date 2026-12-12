@@ -208,6 +208,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [ ] Etapas, tarefas, arquivos, versões e histórico.
   - [x] Base inicial: projetos com etapas marcáveis, progresso, data de criação e exclusão (migra projetos antigos só com nome).
   - [x] Arquivos anexados por projeto via seletor do sistema (permissão persistida de leitura, abrir/remover) e histórico de eventos do projeto (criação, etapas e arquivos).
+  - [x] Versões de arquivo por projeto: anexos de mesmo nome são identificados como v2, v3… no card, no histórico e na exportação.
 - [ ] Transformar ideias em planos executáveis.
   - [x] Gerar etapas com IA local a partir do nome do projeto (confirmação antes de adicionar; sem repetir etapas existentes).
 - [ ] Pesquisar oportunidades e necessidades reais com fontes.
@@ -270,6 +271,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Perfil 0.2.1 | Implementado; teste em aparelho pendente | Exportação dos dados pessoais locais em JSON (perfil, biblioteca e projetos) via compartilhar e exclusão integral com confirmação, na tela Perfil |
 | Backup 0.2.2 | Base inicial implementada; teste em aparelho pendente | Exportação completa (inclui tentativas/feedback) e importação de backup JSON com confirmação e resumo de contagens |
 | Editorial 0.5d | Base inicial implementada; teste em aparelho pendente | Sinais de alerta editoriais por regras transparentes no cartão e no detalhe (derivado, sem data, fonte antiga, título com promessa forte) |
+| Projetos 0.7d | Base inicial implementada; teste em aparelho pendente | Versões de arquivo por projeto (mesmo nome → v2, v3…) no card, no histórico e na exportação |
 | Conhecimento 0.4 | Fundação implementada; teste em aparelho pendente | Metadados de universo/conceitos/data/confiança dos 10 itens do feed, relações tipadas entre conteúdos (ex.: mesmo assunto, mesmo método) e mapa por universo na Biblioteca |
 | Conhecimento 0.5 | Implementado; teste em aparelho pendente | Página de detalhe do conteúdo (metadados, relações navegáveis, fonte) com pergunta à IA local via Ollama no PC, restrita ao conteúdo aberto |
 | Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |
