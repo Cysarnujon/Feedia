@@ -188,7 +188,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [x] Personalização gradual e recomendações explicáveis (base local sem IA: perfil, biblioteca, experimentos e feedback Útil/Ignorar, sempre com o motivo exibido).
 - [ ] Curadoria baseada em qualidade, evidência e utilidade, não só popularidade.
   - [x] Sinais iniciais de qualidade/evidência nas recomendações (confiança editorial/fonte primária).
-- [ ] Identificação de clickbait, superficialidade e promessas enganosas.
+- [x] Identificação de clickbait, superficialidade e promessas enganosas (base inicial: sinais editoriais transparentes por regras — derivado, sem data, fonte antiga e título com promessa forte — no cartão e no detalhe, sem IA).
 - [ ] Descobertas inesperadas e diversidade de assuntos.
   - [x] Bônus de descoberta para universo novo na biblioteca quando já há um motivo de relevância.
 - [x] Medir utilidade por aprendizagem e aplicação, não por tempo de tela (base inicial: resumo local no Perfil com salvos, úteis, tentativas, progresso de projetos e composição declarada/demonstrada/hipótese do perfil).
@@ -269,6 +269,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Feed 0.3 | APK compilado; testes funcionais pendentes | 10 itens de curadoria inicial em três categorias, resumos aprofundados e links para fontes externas; sem atualização automática ou IA de recomendação |
 | Perfil 0.2.1 | Implementado; teste em aparelho pendente | Exportação dos dados pessoais locais em JSON (perfil, biblioteca e projetos) via compartilhar e exclusão integral com confirmação, na tela Perfil |
 | Backup 0.2.2 | Base inicial implementada; teste em aparelho pendente | Exportação completa (inclui tentativas/feedback) e importação de backup JSON com confirmação e resumo de contagens |
+| Editorial 0.5d | Base inicial implementada; teste em aparelho pendente | Sinais de alerta editoriais por regras transparentes no cartão e no detalhe (derivado, sem data, fonte antiga, título com promessa forte) |
 | Conhecimento 0.4 | Fundação implementada; teste em aparelho pendente | Metadados de universo/conceitos/data/confiança dos 10 itens do feed, relações tipadas entre conteúdos (ex.: mesmo assunto, mesmo método) e mapa por universo na Biblioteca |
 | Conhecimento 0.5 | Implementado; teste em aparelho pendente | Página de detalhe do conteúdo (metadados, relações navegáveis, fonte) com pergunta à IA local via Ollama no PC, restrita ao conteúdo aberto |
 | Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |

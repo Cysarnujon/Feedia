@@ -141,6 +141,24 @@ class MainActivity : Activity() {
         KnowledgeRelation("c3", "d4", "método: espectroscopia")
     )
 
+    private fun editorialFlags(item: Discovery): List<String> {
+        val meta = metaFor(item)
+        val flags = mutableListOf<String>()
+        if (meta.confidence != "Alta") flags += "Derivado/exercício — confira a fonte primária antes de reutilizar"
+        if (meta.date.isBlank()) {
+            flags += "Data não registrada — verifique a fonte"
+        } else {
+            val ano = meta.date.takeLast(4).toIntOrNull()
+            if (ano != null && ano <= 2021) flags += "Fonte de $ano — procurar atualização antes de tratar como consenso"
+        }
+        val tituloNorm = normalizeText(item.title)
+        val promessas = listOf("segredo", "chocante", "incrível", "garantido", "milagre", "nunca mais", "em segundos", "100%")
+        if (promessas.any { tituloNorm.contains(normalizeText(it)) }) {
+            flags += "Título com promessa forte — confira a evidência no texto"
+        }
+        return flags
+    }
+
     private fun metaFor(item: Discovery): KnowledgeMeta =
         knowledgeMeta[item.id] ?: KnowledgeMeta("Geral", listOf(item.type), "", "Média", "Nenhuma divergência registrada nesta curadoria inicial.", "Sem data registrada; verifique diretamente na fonte.")
 
@@ -754,6 +772,8 @@ class MainActivity : Activity() {
         card.addView(body(item.description))
         card.addView(label("FONTE: ${item.sourceLabel}", 9, muted, true))
         if (metaFor(item).date.isBlank()) card.addView(label("DATA NÃO REGISTRADA — VERIFICAR NA FONTE", 9, accent, true))
+        val sinalCard = editorialFlags(item).firstOrNull { !(metaFor(item).date.isBlank() && it.startsWith("Data não registrada")) }
+        if (sinalCard != null) card.addView(label("SINAL DE ALERTA: $sinalCard", 9, accent, true))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         actions.addView(Button(this).apply {
             text = "Explorar"
@@ -878,6 +898,9 @@ class MainActivity : Activity() {
         content.addView(body(meta.divergenceNote))
         content.addView(label("ATUALIZAÇÃO", 9, accent, true))
         content.addView(body(meta.freshnessNote))
+        content.addView(label("ALERTAS EDITORIAIS", 9, accent, true))
+        val sinais = editorialFlags(item)
+        content.addView(body(if (sinais.isEmpty()) "Nenhum sinal editorial além das notas acima." else sinais.joinToString("\n") { "• $it" }))
         content.addView(space(8))
         content.addView(Button(this).apply {
             text = "Abrir fonte original"
