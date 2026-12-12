@@ -157,6 +157,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [x] Validar o build Android após a implementação.
 - [ ] Testar inclusão, edição, exclusão e persistência após fechar/reabrir o aplicativo.
 - [x] Exportar (JSON via compartilhar) e excluir integralmente os dados pessoais locais, com confirmação, antes de conectar serviços externos.
+  - [x] Importar backup JSON no Perfil (substitui com confirmação; a exportação inclui tentativas, úteis e ignoradas).
 
 ### Etapa 2B — feed inicial com conteúdo real
 - [x] Substituir os cartões genéricos por uma seleção editorial de conteúdos baseados em fontes públicas.
@@ -267,6 +268,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Perfil 0.2 | Compilado; testes funcionais pendentes | Memória pessoal local com categorias, origem das informações, edição e exclusão; build Android verde |
 | Feed 0.3 | APK compilado; testes funcionais pendentes | 10 itens de curadoria inicial em três categorias, resumos aprofundados e links para fontes externas; sem atualização automática ou IA de recomendação |
 | Perfil 0.2.1 | Implementado; teste em aparelho pendente | Exportação dos dados pessoais locais em JSON (perfil, biblioteca e projetos) via compartilhar e exclusão integral com confirmação, na tela Perfil |
+| Backup 0.2.2 | Base inicial implementada; teste em aparelho pendente | Exportação completa (inclui tentativas/feedback) e importação de backup JSON com confirmação e resumo de contagens |
 | Conhecimento 0.4 | Fundação implementada; teste em aparelho pendente | Metadados de universo/conceitos/data/confiança dos 10 itens do feed, relações tipadas entre conteúdos (ex.: mesmo assunto, mesmo método) e mapa por universo na Biblioteca |
 | Conhecimento 0.5 | Implementado; teste em aparelho pendente | Página de detalhe do conteúdo (metadados, relações navegáveis, fonte) com pergunta à IA local via Ollama no PC, restrita ao conteúdo aberto |
 | Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |

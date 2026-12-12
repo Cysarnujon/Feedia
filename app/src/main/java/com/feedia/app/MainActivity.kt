@@ -234,13 +234,17 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun saveLabAttempts(attempts: List<LabAttempt>) {
+    private fun labAttemptsJson(attempts: List<LabAttempt>): JSONArray {
         val json = JSONArray()
         attempts.forEach { a ->
             json.put(JSONObject().put("id", a.id).put("discoveryId", a.discoveryId).put("title", a.discoveryTitle)
                 .put("text", a.text).put("createdAt", a.createdAt))
         }
-        prefs.edit().putString("lab_attempts", json.toString()).apply()
+        return json
+    }
+
+    private fun saveLabAttempts(attempts: List<LabAttempt>) {
+        prefs.edit().putString("lab_attempts", labAttemptsJson(attempts).toString()).apply()
     }
 
     private fun registerLabAttempt(item: Discovery) {
@@ -394,8 +398,73 @@ class MainActivity : Activity() {
         return nome
     }
 
+    private fun applyBackup(root: JSONObject) {
+        val ed = prefs.edit().clear()
+        val perfil = root.optJSONArray("perfil")
+        if (perfil != null) ed.putString("profile_entries", perfil.toString())
+        val biblioteca = root.optJSONArray("biblioteca")
+        val ids = mutableSetOf<String>()
+        if (biblioteca != null) {
+            for (i in 0 until biblioteca.length()) {
+                val v = biblioteca.optString(i)
+                if (v.isNotBlank()) ids.add(v)
+            }
+        }
+        ed.putStringSet("saved", ids)
+        val projetos = root.optJSONArray("projetos")
+        if (projetos != null) ed.putString("projects", projetos.toString())
+        val tentativas = root.optJSONArray("tentativas")
+        if (tentativas != null) ed.putString("lab_attempts", tentativas.toString())
+        fun idsDe(chaveExport: String, chavePrefs: String) {
+            val a = root.optJSONArray(chaveExport) ?: return
+            val s = mutableSetOf<String>()
+            for (i in 0 until a.length()) {
+                val v = a.optString(i)
+                if (v.isNotBlank()) s.add(v)
+            }
+            ed.putStringSet(chavePrefs, s)
+        }
+        idsDe("uteis", "useful")
+        idsDe("ignoradas", "dismissed")
+        ed.apply()
+    }
+
+    private fun confirmImport(uri: Uri) {
+        val texto = try {
+            contentResolver.openInputStream(uri)?.readBytes()?.let { String(it, Charsets.UTF_8) } ?: ""
+        } catch (e: Exception) {
+            ""
+        }
+        val root = try { JSONObject(texto) } catch (e: Exception) { null }
+        if (root == null || (!root.has("perfil") && !root.has("projetos"))) {
+            Toast.makeText(this, "Arquivo não é um backup do Feedia.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val nPerfil = root.optJSONArray("perfil")?.length() ?: 0
+        val nBiblioteca = root.optJSONArray("biblioteca")?.length() ?: 0
+        val nProjetos = root.optJSONArray("projetos")?.length() ?: 0
+        val nTentativas = root.optJSONArray("tentativas")?.length() ?: 0
+        AlertDialog.Builder(this)
+            .setTitle("Restaurar backup?")
+            .setMessage("Backup encontrado:\nPerfil: $nPerfil\nBiblioteca: $nBiblioteca\nProjetos: $nProjetos\nTentativas: $nTentativas\n\nRestaurar substitui perfil, biblioteca, projetos e tentativas atuais deste aparelho.")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Restaurar") { _, _ ->
+                applyBackup(root)
+                renderContent()
+                Toast.makeText(this@MainActivity, "Backup restaurado.", Toast.LENGTH_SHORT).show()
+            }
+            .show()
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 4108) {
+            if (resultCode == RESULT_OK) {
+                val uri = data?.data
+                if (uri != null) confirmImport(uri)
+            }
+            return
+        }
         if (requestCode != 4107) return
         val projectId = pendingFileProjectId
         pendingFileProjectId = null
@@ -1597,12 +1666,29 @@ class MainActivity : Activity() {
                     .put("perfil", arr)
                     .put("biblioteca", JSONArray(savedIds().sorted()))
                     .put("projetos", projectsJson(projects()))
+                    .put("tentativas", labAttemptsJson(labAttempts()))
+                    .put("uteis", JSONArray(usefulIds().sorted()))
+                    .put("ignoradas", JSONArray(dismissedIds().sorted()))
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "application/json"
                     putExtra(Intent.EXTRA_SUBJECT, "Feedia - meus dados")
                     putExtra(Intent.EXTRA_TEXT, export.toString(2))
                 }
                 startActivity(Intent.createChooser(send, "Exportar meus dados"))
+            }
+        })
+        content.addView(space(8))
+        content.addView(Button(this).apply {
+            text = "Importar backup (JSON)"
+            isAllCaps = false
+            setTextColor(ink)
+            background = rounded(Color.WHITE, line, 10)
+            setOnClickListener {
+                val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/json"
+                }
+                startActivityForResult(pick, 4108)
             }
         })
         content.addView(space(8))
