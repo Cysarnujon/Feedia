@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -33,6 +34,8 @@ import java.util.Locale
 class MainActivity : Activity() {
     private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE, DETAIL }
     private data class ProfileEntry(val id: String, val type: String, val evidence: String, val text: String)
+    private data class ProjectStep(val id: String, val text: String, val done: Boolean)
+    private data class Project(val id: String, val name: String, val createdAt: Long, val steps: MutableList<ProjectStep>)
     private data class Discovery(
         val id: String,
         val category: String,
@@ -147,11 +150,37 @@ class MainActivity : Activity() {
 
     private val prefs by lazy { getSharedPreferences("feedia_personal", MODE_PRIVATE) }
     private fun savedIds(): MutableSet<String> = prefs.getStringSet("saved", emptySet())?.toMutableSet() ?: mutableSetOf()
-    private fun projects(): MutableList<String> {
-        val result = mutableListOf<String>()
+    private fun projects(): MutableList<Project> {
+        val result = mutableListOf<Project>()
         val json = runCatching { JSONArray(prefs.getString("projects", "[]")) }.getOrNull() ?: JSONArray()
-        for (i in 0 until json.length()) result += json.optString(i)
+        for (i in 0 until json.length()) {
+            val item = json.opt(i)
+            if (item is String) {
+                result += Project("legado-$i", item, 0L, mutableListOf())
+            } else if (item is JSONObject) {
+                val stepsJson = item.optJSONArray("steps") ?: JSONArray()
+                val steps = MutableList(stepsJson.length()) { j ->
+                    val s = stepsJson.optJSONObject(j) ?: JSONObject()
+                    ProjectStep(s.optString("id").ifBlank { "passo-$i-$j" }, s.optString("text"), s.optBoolean("done"))
+                }
+                result += Project(item.optString("id").ifBlank { "projeto-$i" }, item.optString("name"), item.optLong("createdAt"), steps)
+            }
+        }
         return result
+    }
+
+    private fun projectsJson(list: List<Project>): JSONArray {
+        val json = JSONArray()
+        list.forEach { p ->
+            val steps = JSONArray()
+            p.steps.forEach { s -> steps.put(JSONObject().put("id", s.id).put("text", s.text).put("done", s.done)) }
+            json.put(JSONObject().put("id", p.id).put("name", p.name).put("createdAt", p.createdAt).put("steps", steps))
+        }
+        return json
+    }
+
+    private fun saveProjects(list: List<Project>) {
+        prefs.edit().putString("projects", projectsJson(list).toString()).apply()
     }
 
     private fun profileEntries(): MutableList<ProfileEntry> {
@@ -635,13 +664,86 @@ class MainActivity : Activity() {
         })
         content.addView(space(12))
         val all = projects()
+        val fmtProjeto = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR"))
         if (all.isEmpty()) content.addView(body("Nenhum projeto iniciado. Uma ideia pequena já é um bom começo."))
-        all.forEach { name ->
-            content.addView(body("◇  $name").apply {
-                setPadding(dp(14), dp(16), dp(14), dp(16))
-                background = rounded(Color.WHITE, line, 10)
+        all.forEach { project ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(10))
+                background = rounded(Color.WHITE, line, 12)
+            }
+            card.addView(title(project.name, 18))
+            val feitas = project.steps.count { it.done }
+            card.addView(label("$feitas de ${project.steps.size} etapas concluídas", 9, muted, true))
+            if (project.createdAt > 0) card.addView(label("CRIADO EM " + fmtProjeto.format(Date(project.createdAt)), 9, muted, true))
+            if (project.steps.isEmpty()) {
+                card.addView(body("Nenhuma etapa ainda. Adicione a primeira."))
+            } else {
+                project.steps.forEach { step ->
+                    val cb = CheckBox(this@MainActivity).apply {
+                        text = step.text
+                        isChecked = step.done
+                        setTextColor(ink)
+                        textSize = 14f
+                    }
+                    cb.setOnCheckedChangeListener { _, checked ->
+                        val atual = projects()
+                        val alvo = atual.firstOrNull { it.id == project.id }
+                        val passo = alvo?.steps?.firstOrNull { it.id == step.id }
+                        if (alvo != null && passo != null) {
+                            val idx = alvo.steps.indexOf(passo)
+                            alvo.steps[idx] = passo.copy(done = checked)
+                            saveProjects(atual)
+                            renderContent()
+                        }
+                    }
+                    card.addView(cb)
+                }
+            }
+            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            actions.addView(Button(this@MainActivity).apply {
+                text = "＋ Etapa"
+                isAllCaps = false
+                textSize = 11f
+                setTextColor(ink)
+                setBackgroundColor(Color.TRANSPARENT)
+                setOnClickListener {
+                    val input = EditText(this@MainActivity).apply { hint = "Ex.: Pesquisar fontes e montar o roteiro" }
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Nova etapa — " + project.name)
+                        .setView(input)
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Adicionar") { _, _ ->
+                            val texto = input.text.toString().trim()
+                            if (texto.isNotEmpty()) {
+                                val atual = projects()
+                                atual.firstOrNull { it.id == project.id }?.steps?.add(ProjectStep(UUID.randomUUID().toString(), texto, false))
+                                saveProjects(atual)
+                                renderContent()
+                            }
+                        }.show()
+                }
+            }, LinearLayout.LayoutParams(0, dp(40), 1f))
+            actions.addView(Button(this@MainActivity).apply {
+                text = "Excluir projeto"
+                isAllCaps = false
+                textSize = 11f
+                setTextColor(accent)
+                setBackgroundColor(Color.TRANSPARENT)
+                setOnClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Excluir projeto?")
+                        .setMessage("“${project.name}” e suas etapas serão removidos deste aparelho.")
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Excluir") { _, _ ->
+                            saveProjects(projects().filterNot { it.id == project.id })
+                            renderContent()
+                        }
+                        .show()
+                }
             })
-            content.addView(space(8))
+            card.addView(actions)
+            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
         content.addView(space(18))
         content.addView(label("LABORATÓRIO", 9, accent, true))
@@ -727,9 +829,8 @@ class MainActivity : Activity() {
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty()) {
                     val all = projects()
-                    all.add(name)
-                    val json = JSONArray().apply { all.forEach { put(it) } }
-                    prefs.edit().putString("projects", json.toString()).apply()
+                    all.add(Project(UUID.randomUUID().toString(), name, System.currentTimeMillis(), mutableListOf()))
+                    saveProjects(all)
                     renderContent()
                 }
             }.show()
@@ -838,7 +939,7 @@ class MainActivity : Activity() {
                     .put("exportadoEmMillis", System.currentTimeMillis())
                     .put("perfil", arr)
                     .put("biblioteca", JSONArray(savedIds().sorted()))
-                    .put("projetos", JSONArray(projects()))
+                    .put("projetos", projectsJson(projects()))
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "application/json"
                     putExtra(Intent.EXTRA_SUBJECT, "Feedia - meus dados")

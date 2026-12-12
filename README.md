@@ -200,6 +200,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 
 ### Etapa 7 — projetos e motor de realização
 - [ ] Etapas, tarefas, arquivos, versões e histórico.
+  - [x] Base inicial: projetos com etapas marcáveis, progresso, data de criação e exclusão (migra projetos antigos só com nome).
 - [ ] Transformar ideias em planos executáveis.
 - [ ] Pesquisar oportunidades e necessidades reais com fontes.
 - [ ] Apoiar a criação de produtos, serviços e soluções.
@@ -262,6 +263,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Conhecimento 0.4 | Fundação implementada; teste em aparelho pendente | Metadados de universo/conceitos/data/confiança dos 10 itens do feed, relações tipadas entre conteúdos (ex.: mesmo assunto, mesmo método) e mapa por universo na Biblioteca |
 | Conhecimento 0.5 | Implementado; teste em aparelho pendente | Página de detalhe do conteúdo (metadados, relações navegáveis, fonte) com pergunta à IA local via Ollama no PC, restrita ao conteúdo aberto |
 | Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |
+| Projetos 0.7 | Base inicial implementada; teste em aparelho pendente | Projetos estruturados: etapas marcáveis com progresso, data de criação e exclusão (arquivos/versões/histórico ainda pendentes) |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
