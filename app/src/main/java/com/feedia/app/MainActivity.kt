@@ -1281,6 +1281,25 @@ class MainActivity : Activity() {
                         }.start()
                     }
                 }
+                card.addView(Button(this@MainActivity).apply {
+                    text = "Registrar como habilidade no perfil"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(ink)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener {
+                        val entries = profileEntries()
+                        val textoPerfil = "Experimento: ${att.discoveryTitle} — ${att.text.take(120)}"
+                        val jaExiste = entries.any { it.type == "Habilidade" && it.evidence == "Demonstrado na prática" && it.text == textoPerfil }
+                        if (jaExiste) {
+                            Toast.makeText(this@MainActivity, "Já está no seu perfil.", Toast.LENGTH_SHORT).show()
+                        } else {
+                            entries.add(0, ProfileEntry(UUID.randomUUID().toString(), "Habilidade", "Demonstrado na prática", textoPerfil))
+                            saveProfileEntries(entries)
+                            Toast.makeText(this@MainActivity, "Registrado no perfil como habilidade demonstrada.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                })
                 val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 actions.addView(Button(this@MainActivity).apply {
                     text = "Instrutora"
