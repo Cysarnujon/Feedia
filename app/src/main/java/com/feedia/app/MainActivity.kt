@@ -105,21 +105,21 @@ class MainActivity : Activity() {
             "NASA · estudo de K2-18 b", "https://science.nasa.gov/universe/exoplanets/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/")
     )
 
-    private data class KnowledgeMeta(val universe: String, val concepts: List<String>, val date: String, val confidence: String)
+    private data class KnowledgeMeta(val universe: String, val concepts: List<String>, val date: String, val confidence: String, val divergenceNote: String, val freshnessNote: String)
     private data class KnowledgeRelation(val fromId: String, val toId: String, val label: String)
 
     // Fundação da base de conhecimento (Etapa 4): universos, conceitos, data e confiança por conteúdo.
     private val knowledgeMeta = mapOf(
-        "d1" to KnowledgeMeta("Ciência e Natureza", listOf("Órbita", "Defesa planetária", "Missão DART"), "06 mar 2026", "Alta"),
-        "d2" to KnowledgeMeta("Ciência e Natureza", listOf("Exoplanetas", "Atmosfera", "Telescópio Webb"), "11 set 2023", "Alta"),
-        "d3" to KnowledgeMeta("Ciência e Natureza", listOf("Sismologia", "Escala de magnitude"), "", "Alta"),
-        "d4" to KnowledgeMeta("Ciência e Natureza", listOf("Espectroscopia", "Atmosferas", "Trânsito planetário"), "", "Alta"),
-        "c1" to KnowledgeMeta("Aprendizagem", listOf("Prática de recuperação", "Memória", "Revisão científica"), "2021", "Alta"),
-        "c2" to KnowledgeMeta("Aprendizagem", listOf("Mapas conceituais", "Recuperação", "Estudo"), "2011", "Alta"),
-        "c3" to KnowledgeMeta("Ciência e Natureza", listOf("Telescópio Webb", "Espectroscopia", "Exoplanetas"), "", "Alta"),
-        "p1" to KnowledgeMeta("Ciência e Natureza", listOf("Missão DART", "Investigação", "Órbita"), "", "Média"),
-        "p2" to KnowledgeMeta("Aprendizagem", listOf("Prática de recuperação", "Autoavaliação"), "", "Média"),
-        "p3" to KnowledgeMeta("Aprendizagem", listOf("Fato vs hipótese", "Pensamento crítico", "Evidência"), "", "Média")
+        "d1" to KnowledgeMeta("Ciência e Natureza", listOf("Órbita", "Defesa planetária", "Missão DART"), "06 mar 2026", "Alta", "A interpretação do efeito orbital segue em estudo; desviar um asteroide depende de tamanho, composição, trajetória e antecedência do alerta.", "Fonte de 06 mar 2026; reavaliar quando novas medições do sistema forem publicadas."),
+        "d2" to KnowledgeMeta("Ciência e Natureza", listOf("Exoplanetas", "Atmosfera", "Telescópio Webb"), "11 set 2023", "Alta", "Moléculas detectadas são compatíveis com hipóteses (ex.: oceano sob atmosfera de hidrogênio), mas não comprovam vida.", "Fonte de 11 set 2023; campo em evolução — reavaliar novas observações do Webb."),
+        "d3" to KnowledgeMeta("Ciência e Natureza", listOf("Sismologia", "Escala de magnitude"), "", "Alta", "Magnitude (tamanho instrumental) não é intensidade (efeitos no local); os dois conceitos não devem ser confundidos.", "Guia técnico do USGS sem data no título; verificar a versão atual na fonte."),
+        "d4" to KnowledgeMeta("Ciência e Natureza", listOf("Espectroscopia", "Atmosferas", "Trânsito planetário"), "", "Alta", "Espectros são inferências a partir de modelos, não uma fotografia direta do planeta.", "Guia da NASA sem data registrada; verificar a versão atual na fonte."),
+        "c1" to KnowledgeMeta("Aprendizagem", listOf("Prática de recuperação", "Memória", "Revisão científica"), "2021", "Alta", "A evidência apoia a prática de recuperação nos contextos estudados; reler também tem usos legítimos conforme o objetivo.", "Revisão de 2021; procurar revisões posteriores antes de tratar como consenso atual."),
+        "c2" to KnowledgeMeta("Aprendizagem", listOf("Mapas conceituais", "Recuperação", "Estudo"), "2011", "Alta", "O resultado é de um estudo específico (2011) e não invalida mapas conceituais em geral.", "Estudo de 2011; a evidência sobre métodos de estudo pode ter avançado."),
+        "c3" to KnowledgeMeta("Ciência e Natureza", listOf("Telescópio Webb", "Espectroscopia", "Exoplanetas"), "", "Alta", "O método depende de modelos atmosféricos; parte da luz é absorvida antes de chegar ao telescópio.", "Guia da NASA sem data registrada; verificar a versão atual na fonte."),
+        "p1" to KnowledgeMeta("Ciência e Natureza", listOf("Missão DART", "Investigação", "Órbita"), "", "Média", "Desafio derivado da missão DART; os dados devem ser conferidos na fonte da NASA.", "Sem data própria; vale a fonte de 06 mar 2026 do item relacionado d1."),
+        "p2" to KnowledgeMeta("Aprendizagem", listOf("Prática de recuperação", "Autoavaliação"), "", "Média", "Exercício derivado da revisão de 2021 (item c1); não é uma fonte nova.", "Sem data própria; acompanhar revisões posteriores sobre prática de recuperação."),
+        "p3" to KnowledgeMeta("Aprendizagem", listOf("Fato vs hipótese", "Pensamento crítico", "Evidência"), "", "Média", "Exercício de leitura crítica sobre o caso K2-18 b; as hipóteses permanecem em aberto no item d2.", "Sem data própria; vale a fonte de 11 set 2023 do item relacionado d2."),
     )
     private val knowledgeRelations = listOf(
         KnowledgeRelation("d1", "p1", "mesmo assunto: missão DART"),
@@ -132,7 +132,7 @@ class MainActivity : Activity() {
     )
 
     private fun metaFor(item: Discovery): KnowledgeMeta =
-        knowledgeMeta[item.id] ?: KnowledgeMeta("Geral", listOf(item.type), "", "Média")
+        knowledgeMeta[item.id] ?: KnowledgeMeta("Geral", listOf(item.type), "", "Média", "Nenhuma divergência registrada nesta curadoria inicial.", "Sem data registrada; verifique diretamente na fonte.")
 
     private fun relationsFor(item: Discovery): List<Pair<Discovery, String>> =
         knowledgeRelations.filter { it.fromId == item.id || it.toId == item.id }.mapNotNull { rel ->
@@ -562,6 +562,7 @@ class MainActivity : Activity() {
         card.addView(title(item.title, 18))
         card.addView(body(item.description))
         card.addView(label("FONTE: ${item.sourceLabel}", 9, muted, true))
+        if (metaFor(item).date.isBlank()) card.addView(label("DATA NÃO REGISTRADA — VERIFICAR NA FONTE", 9, accent, true))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         actions.addView(Button(this).apply {
             text = "Explorar"
@@ -664,6 +665,10 @@ class MainActivity : Activity() {
         content.addView(body(meta.date.ifBlank { "não registrada" }))
         content.addView(label("CONFIANÇA EDITORIAL", 9, accent, true))
         content.addView(body(meta.confidence + " — fonte: " + item.sourceLabel))
+        content.addView(label("DIVERGÊNCIAS E LIMITES", 9, accent, true))
+        content.addView(body(meta.divergenceNote))
+        content.addView(label("ATUALIZAÇÃO", 9, accent, true))
+        content.addView(body(meta.freshnessNote))
         content.addView(space(8))
         content.addView(Button(this).apply {
             text = "Abrir fonte original"

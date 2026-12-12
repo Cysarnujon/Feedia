@@ -180,7 +180,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [x] Modelar universos, assuntos, conceitos, fontes e relações (fundação inicial sobre os 10 conteúdos do feed, com mapa por universo na Biblioteca).
 - [x] Registrar origem, data, evidência e confiança das afirmações (fonte/data no detalhe; confiança editorial Alta/Média).
 - [ ] Implementar pesquisa e páginas aprofundadas.
-- [ ] Tratar divergências e informações desatualizadas.
+- [x] Tratar divergências e informações desatualizadas (base inicial: nota de divergência/limite e de atualização por conteúdo no detalhe; selo “verificar na fonte” quando não há data registrada).
 - [x] Permitir perguntas contextualizadas sobre o conteúdo aberto via IA local (Ollama no PC configurável no Perfil; resposta restrita ao conteúdo, com recusa explícita quando a resposta não está nele).
 
 ### Etapa 5 — inteligência de descoberta
@@ -267,6 +267,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |
 | Projetos 0.7 | Base inicial implementada; teste em aparelho pendente | Projetos estruturados: etapas marcáveis com progresso, data de criação e exclusão (arquivos/versões/histórico ainda pendentes) |
 | Descoberta 0.5 | Base inicial implementada; teste em aparelho pendente | Recomendações locais explicáveis no Explorar (perfil/biblioteca/experimentos/feedback), sem IA nem nuvem |
+| Conhecimento 0.5b | Base inicial implementada; teste em aparelho pendente | Notas de divergência/limite e de atualização por conteúdo no detalhe; selo “verificar na fonte” nos cards sem data registrada |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
