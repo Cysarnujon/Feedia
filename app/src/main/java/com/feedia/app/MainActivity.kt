@@ -265,6 +265,69 @@ class MainActivity : Activity() {
             }.show()
     }
 
+    private fun openPartnerDialog(att: LabAttempt) {
+        val descoberta = discoveries.firstOrNull { it.id == att.discoveryId }
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+        }
+        panel.addView(body("Tentativa: ${att.text}"))
+        if (descoberta != null) panel.addView(body("Referência: ${descoberta.title} (${descoberta.sourceLabel})"))
+        val input = EditText(this).apply {
+            hint = "Pergunte algo sobre sua tentativa..."
+            minLines = 2
+            gravity = Gravity.TOP
+        }
+        panel.addView(input)
+        val resposta = body("")
+        panel.addView(resposta)
+        val historico = StringBuilder()
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Parceira — Laboratório")
+            .setView(panel)
+            .setNegativeButton("Fechar", null)
+            .setPositiveButton("Enviar", null)
+            .create()
+        dialog.show()
+        val btn = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        btn.setOnClickListener {
+            val pergunta = input.text.toString().trim()
+            if (pergunta.isEmpty()) {
+                Toast.makeText(this@MainActivity, "Digite uma pergunta primeiro.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val url = aiUrl()
+            if (url.isBlank()) {
+                resposta.text = "Configure o endereço do Ollama no Perfil → IA Local e salve."
+                return@setOnClickListener
+            }
+            btn.isEnabled = false
+            resposta.text = "Parceira pensando..."
+            historico.append("\nUsuário: ").append(pergunta)
+            val contexto = descoberta?.let { "Conteúdo de referência:\nTítulo: ${it.title}\nFonte: ${it.sourceLabel}\n\n${it.detail}\n\n" } ?: ""
+            val usuario = contexto + "Tentativa registrada:\n${att.text}\n\nConversa até aqui:$historico\n\nResponda à última fala do usuário."
+            Thread {
+                try {
+                    val resp = askOllamaPrompt(
+                        url, aiModel(),
+                        "Você é a parceira de conversa do Laboratório do Feedia. Converse sobre a tentativa e o conteúdo de referência fornecidos, em português, curto e acolhedor, fazendo perguntas reflexivas quando útil. Não invente resultados que não estejam na tentativa nem no conteúdo. Não decida pelo usuário: ajude-o a pensar e escolher o próximo passo.",
+                        usuario
+                    )
+                    runOnUiThread {
+                        historico.append("\nParceira: ").append(resp)
+                        resposta.text = resp
+                        btn.isEnabled = true
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        resposta.text = "Não consegui falar com o Ollama do PC: ${e.message}"
+                        btn.isEnabled = true
+                    }
+                }
+            }.start()
+        }
+    }
+
     private fun editProfileEntry(existing: ProfileEntry? = null) {
         val types = listOf("Interesse", "Conhecimento", "Habilidade", "Objetivo", "Experiência", "Dificuldade")
         val evidence = listOf("Informado por mim", "Demonstrado na prática", "Hipótese da IA")
@@ -1341,6 +1404,26 @@ class MainActivity : Activity() {
                     }
                 })
                 card.addView(actions)
+                val actions2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                actions2.addView(Button(this@MainActivity).apply {
+                    text = "Parceira"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(ink)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener { openPartnerDialog(att) }
+                }, LinearLayout.LayoutParams(0, dp(40), 1f))
+                actions2.addView(Button(this@MainActivity).apply {
+                    text = "Orientar"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(accent)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener {
+                        consultar("Você é a orientadora do Laboratório do Feedia. Com base SOMENTE no conteúdo de referência e na tentativa fornecidos, responda em português, curto: 1) onde o usuário está agora, 2) próximo passo recomendado e por quê, 3) risco ou lacuna a vigiar. Não invente resultados fora da tentativa e do conteúdo.", "Orientadora", it as Button)
+                    }
+                }, LinearLayout.LayoutParams(0, dp(40), 1f))
+                card.addView(actions2)
                 card.addView(feedback)
                 content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
             }

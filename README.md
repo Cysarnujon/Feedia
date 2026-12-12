@@ -194,8 +194,9 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 
 ### Etapa 6 — laboratório e perfil evolutivo
 - [x] Experiências, exercícios e desafios práticos (base inicial: experimentos derivados das Possibilidades, na tela Projetos → Laboratório).
-- [ ] Papéis de instrutora, parceira, avaliadora e orientadora.
-  - [x] Instrutora e avaliadora (base inicial): botões por tentativa no Laboratório, via IA local (Ollama no PC) com o conteúdo de referência + a tentativa registrada.
+- [x] Papéis de instrutora, parceira, avaliadora e orientadora (base inicial via IA local no Laboratório).
+  - [x] Instrutora e avaliadora: botões por tentativa com o conteúdo de referência + a tentativa registrada.
+  - [x] Parceira (diálogo sobre a tentativa, com histórico na conversa) e orientadora (próximo passo e risco a vigiar).
 - [ ] Registro de tentativas, feedback e evolução demonstrada.
   - [x] Registro inicial de tentativas no Laboratório (texto livre, data e exclusão, locais no aparelho).
   - [x] Feedback inicial da IA local sobre tentativas (instrutora/avaliadora), sem inventar resultados fora da tentativa e do conteúdo de referência.
@@ -278,6 +279,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Utilidade 0.5c | Base inicial implementada; teste em aparelho pendente | Resumo local de utilidade no Perfil (salvos, úteis, tentativas, progresso de projetos e composição do perfil), sem medir tempo de tela |
 | Laboratório 0.6c | Base inicial implementada; teste em aparelho pendente | Conexão Laboratório→Perfil: registrar tentativa como habilidade demonstrada com um toque, sem duplicar |
 | Evolução 0.6d | Base inicial implementada; teste em aparelho pendente | Linha do tempo da evolução no Perfil (tentativas, registros com data e eventos de projetos); registros do perfil passam a guardar data de criação |
+| Laboratório 0.6e | Base inicial implementada; teste em aparelho pendente | Papéis parceira (diálogo sobre a tentativa) e orientadora (próximo passo/risco) via IA local, além de instrutora/avaliadora |
 | Conhecimento 0.5b | Base inicial implementada; teste em aparelho pendente | Notas de divergência/limite e de atualização por conteúdo no detalhe; selo “verificar na fonte” nos cards sem data registrada |
 
 ### Último estado conhecido
