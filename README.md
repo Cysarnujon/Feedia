@@ -282,6 +282,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - Laboratório inicial (Etapa 6) implementado no commit `066432f`: experimentos derivados das Possibilidades com registro local de tentativas (texto/data) e exclusão, na tela Projetos; build Android run `48918721009` concluiu com sucesso. Teste em aparelho real pendente.
 - Projetos estruturados (Etapa 7 inicial) implementados no commit `da07319`: etapas marcáveis com progresso, data de criação e exclusão, com migração dos projetos antigos (só nome); build Android run `48921266545` concluiu com sucesso. Teste em aparelho real pendente.
 - Recomendações locais explicáveis (Etapa 5 inicial) implementadas no commit `04bf0ec`: seção no Explorar com motivos por perfil/biblioteca/experimentos/confiança e feedback Útil/Ignorar, sem IA ou nuvem; build Android run `48921600116` concluiu com sucesso. Teste em aparelho real pendente.
+- Divergências e atualizações (Etapa 4) implementadas no commit `1474dca`: nota de divergência/limite e de atualização por conteúdo no detalhe e selo “verificar na fonte” nos cards sem data registrada; build Android run `48922179324` concluiu com sucesso. Teste em aparelho real pendente.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
