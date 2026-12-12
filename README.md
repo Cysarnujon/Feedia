@@ -298,6 +298,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - Mapa visual do conhecimento (Etapa 9 inicial) implementado no commit `67a8ece`: aba Mapa com nós por universo e linhas das relações registradas (toque abre o detalhe), sobre a mesma base da Biblioteca; build Android run `48924506143` concluiu com sucesso. Teste em aparelho real pendente.
 - Gerar etapas com IA local (Etapa 7) implementado nos commits `0ba4481`/`fe6eab2`: botão por projeto pede lista numerada ao Ollama do PC, deduplica contra etapas existentes e só adiciona após confirmação; build Android run `48924998651` concluiu com sucesso. Teste em aparelho real pendente.
 - Resumo de utilidade (Etapa 5) implementado no commit `c4c4e80`: seção no Perfil com salvos, úteis, tentativas, progresso de projetos e composição declarada/demonstrada/hipótese do perfil (sem medir tempo de tela); build Android run `48925256742` concluiu com sucesso. Teste em aparelho real pendente.
+- Conexão Laboratório→Perfil (Etapa 6) implementada no commit `28bf519`: tentativa registrada como habilidade demonstrada no perfil com um toque, sem duplicar; build Android run `48925508878` concluiu com sucesso. Teste em aparelho real pendente.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
