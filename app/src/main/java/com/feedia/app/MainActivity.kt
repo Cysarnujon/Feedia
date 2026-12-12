@@ -783,7 +783,6 @@ class MainActivity : Activity() {
         }
         content.addView(universeRow)
         content.addView(space(18))
-        }
         val q = searchText.trim().lowercase()
         val buscando = q.isNotBlank()
         val baseBusca = if (buscando) discoveries.filter { universeFilter == "Todos" || metaFor(it).universe == universeFilter } else discoveries.filter { it.category == category }
@@ -832,6 +831,7 @@ class MainActivity : Activity() {
                 content.addView(fb)
                 content.addView(space(10))
             }
+        }
         }
         content.addView(label(if (buscando) "RESULTADOS DA BUSCA · ${results.size} ITENS (TODAS AS CATEGORIAS)" else "CONTEÚDOS SELECIONADOS · ${results.size} ITENS", 9, muted, true))
         content.addView(space(8))
