@@ -199,7 +199,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [ ] Registro de tentativas, feedback e evolução demonstrada.
   - [x] Registro inicial de tentativas no Laboratório (texto livre, data e exclusão, locais no aparelho).
   - [x] Feedback inicial da IA local sobre tentativas (instrutora/avaliadora), sem inventar resultados fora da tentativa e do conteúdo de referência.
-- [ ] Perfil evolutivo com distinção entre fatos e hipóteses.
+- [x] Perfil evolutivo com distinção entre fatos e hipóteses (base inicial: registros com data e origem declarada/demonstrada/hipótese + linha do tempo da evolução no Perfil).
 - [x] Conexão entre atividades, biblioteca e perfil (base inicial: tentativa do Laboratório pode ser registrada como habilidade demonstrada no perfil, sem duplicar).
 
 ### Etapa 7 — projetos e motor de realização
@@ -277,6 +277,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Descoberta 0.5 | Base inicial implementada; teste em aparelho pendente | Recomendações locais explicáveis no Explorar (perfil/biblioteca/experimentos/feedback), sem IA nem nuvem |
 | Utilidade 0.5c | Base inicial implementada; teste em aparelho pendente | Resumo local de utilidade no Perfil (salvos, úteis, tentativas, progresso de projetos e composição do perfil), sem medir tempo de tela |
 | Laboratório 0.6c | Base inicial implementada; teste em aparelho pendente | Conexão Laboratório→Perfil: registrar tentativa como habilidade demonstrada com um toque, sem duplicar |
+| Evolução 0.6d | Base inicial implementada; teste em aparelho pendente | Linha do tempo da evolução no Perfil (tentativas, registros com data e eventos de projetos); registros do perfil passam a guardar data de criação |
 | Conhecimento 0.5b | Base inicial implementada; teste em aparelho pendente | Notas de divergência/limite e de atualização por conteúdo no detalhe; selo “verificar na fonte” nos cards sem data registrada |
 
 ### Último estado conhecido

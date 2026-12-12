@@ -41,7 +41,7 @@ import java.util.Locale
 
 class MainActivity : Activity() {
     private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE, DETAIL, MAP }
-    private data class ProfileEntry(val id: String, val type: String, val evidence: String, val text: String)
+    private data class ProfileEntry(val id: String, val type: String, val evidence: String, val text: String, val createdAt: Long)
     private data class ProjectStep(val id: String, val text: String, val done: Boolean)
     private data class ProjectFile(val id: String, val name: String, val uri: String, val addedAt: Long)
     private data class ProjectHistory(val id: String, val text: String, val createdAt: Long)
@@ -211,7 +211,7 @@ class MainActivity : Activity() {
         val json = runCatching { JSONArray(prefs.getString("profile_entries", "[]")) }.getOrNull() ?: JSONArray()
         return MutableList(json.length()) { i ->
             val item = json.optJSONObject(i) ?: JSONObject()
-            ProfileEntry(item.optString("id"), item.optString("type"), item.optString("evidence"), item.optString("text"))
+            ProfileEntry(item.optString("id"), item.optString("type"), item.optString("evidence"), item.optString("text"), item.optLong("createdAt"))
         }
     }
 
@@ -219,7 +219,7 @@ class MainActivity : Activity() {
         val json = JSONArray()
         entries.forEach { entry ->
             json.put(JSONObject().put("id", entry.id).put("type", entry.type)
-                .put("evidence", entry.evidence).put("text", entry.text))
+                .put("evidence", entry.evidence).put("text", entry.text).put("createdAt", entry.createdAt))
         }
         prefs.edit().putString("profile_entries", json.toString()).apply()
     }
@@ -303,7 +303,8 @@ class MainActivity : Activity() {
                 if (value.isNotEmpty()) {
                     val entries = profileEntries()
                     val updated = ProfileEntry(existing?.id ?: UUID.randomUUID().toString(),
-                        types[typeSpinner.selectedItemPosition], evidence[evidenceSpinner.selectedItemPosition], value)
+                        types[typeSpinner.selectedItemPosition], evidence[evidenceSpinner.selectedItemPosition], value,
+                        existing?.createdAt ?: System.currentTimeMillis())
                     val index = entries.indexOfFirst { it.id == updated.id }
                     if (index >= 0) entries[index] = updated else entries.add(0, updated)
                     saveProfileEntries(entries)
@@ -1294,7 +1295,7 @@ class MainActivity : Activity() {
                         if (jaExiste) {
                             Toast.makeText(this@MainActivity, "Já está no seu perfil.", Toast.LENGTH_SHORT).show()
                         } else {
-                            entries.add(0, ProfileEntry(UUID.randomUUID().toString(), "Habilidade", "Demonstrado na prática", textoPerfil))
+                            entries.add(0, ProfileEntry(UUID.randomUUID().toString(), "Habilidade", "Demonstrado na prática", textoPerfil, att.createdAt))
                             saveProfileEntries(entries)
                             Toast.makeText(this@MainActivity, "Registrado no perfil como habilidade demonstrada.", Toast.LENGTH_SHORT).show()
                         }
@@ -1362,6 +1363,25 @@ class MainActivity : Activity() {
                     renderContent()
                 }
             }.show()
+    }
+
+    private data class TimelineEvent(val atMillis: Long, val label: String, val detail: String)
+
+    private fun timelineEvents(): List<TimelineEvent> {
+        val out = mutableListOf<TimelineEvent>()
+        profileEntries().forEach { e ->
+            out += TimelineEvent(e.createdAt, "Perfil · ${e.type}", e.text)
+        }
+        labAttempts().forEach { a ->
+            out += TimelineEvent(a.createdAt, "Laboratório · tentativa", a.discoveryTitle + " — " + a.text)
+        }
+        projects().forEach { p ->
+            if (p.createdAt > 0) out += TimelineEvent(p.createdAt, "Projeto · criado", p.name)
+            p.history.forEach { h ->
+                out += TimelineEvent(h.createdAt, "Projeto · ${p.name}", h.text)
+            }
+        }
+        return out.sortedByDescending { it.atMillis }
     }
 
     private fun renderProfile() {
@@ -1432,6 +1452,19 @@ class MainActivity : Activity() {
         content.addView(body("Projetos: ${projetosResumo.size} · com progresso: $projetosComProgresso · etapas concluídas: $etapasFeitas de $etapasTotal"))
         content.addView(body("Perfil: ${entries.size} informação(ões) — ${entries.count { it.evidence == "Informado por mim" }} declaradas, ${entries.count { it.evidence == "Demonstrado na prática" }} demonstradas, ${entries.count { it.evidence == "Hipótese da IA" }} hipóteses"))
         content.addView(space(14))
+        content.addView(label("LINHA DO TEMPO DA SUA EVOLUÇÃO", 9, accent, true))
+        content.addView(body("Tentativas, registros do perfil e eventos dos projetos, do mais recente para o mais antigo."))
+        val eventos = timelineEvents()
+        if (eventos.isEmpty()) {
+            content.addView(body("Nenhuma atividade registrada ainda."))
+        } else {
+            val fmtTimeline = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR"))
+            eventos.take(15).forEach { ev ->
+                val quando = if (ev.atMillis > 0) fmtTimeline.format(Date(ev.atMillis)) else "sem data"
+                content.addView(body("$quando — ${ev.label}: ${ev.detail.take(160)}"))
+            }
+        }
+        content.addView(space(14))
         content.addView(label("IA LOCAL (OLLAMA NO PC)", 9, accent, true))
         content.addView(body("Endereço do Ollama rodando no seu PC na mesma Wi-Fi (ex.: http://192.168.0.127:11434). No PC, rode o Ollama com OLLAMA_HOST=0.0.0.0:11434 e libere a porta 11434 no firewall — sem isso, a pergunta sobre o conteúdo não conecta."))
         val aiUrlInput = EditText(this).apply {
@@ -1474,7 +1507,7 @@ class MainActivity : Activity() {
                 val arr = JSONArray()
                 profileEntries().forEach { entry ->
                     arr.put(JSONObject().put("id", entry.id).put("type", entry.type)
-                        .put("evidence", entry.evidence).put("text", entry.text))
+                        .put("evidence", entry.evidence).put("text", entry.text).put("createdAt", entry.createdAt))
                 }
                 export.put("app", "Feedia")
                     .put("exportadoEmMillis", System.currentTimeMillis())
