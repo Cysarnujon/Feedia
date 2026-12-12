@@ -191,9 +191,10 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [ ] Medir utilidade por aprendizagem e aplicação, não por tempo de tela.
 
 ### Etapa 6 — laboratório e perfil evolutivo
-- [ ] Experiências, exercícios e desafios práticos.
+- [x] Experiências, exercícios e desafios práticos (base inicial: experimentos derivados das Possibilidades, na tela Projetos → Laboratório).
 - [ ] Papéis de instrutora, parceira, avaliadora e orientadora.
 - [ ] Registro de tentativas, feedback e evolução demonstrada.
+  - [x] Registro inicial de tentativas no Laboratório (texto livre, data e exclusão, locais no aparelho).
 - [ ] Perfil evolutivo com distinção entre fatos e hipóteses.
 - [ ] Conexão entre atividades, biblioteca e perfil.
 
@@ -260,6 +261,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Perfil 0.2.1 | Implementado; teste em aparelho pendente | Exportação dos dados pessoais locais em JSON (perfil, biblioteca e projetos) via compartilhar e exclusão integral com confirmação, na tela Perfil |
 | Conhecimento 0.4 | Fundação implementada; teste em aparelho pendente | Metadados de universo/conceitos/data/confiança dos 10 itens do feed, relações tipadas entre conteúdos (ex.: mesmo assunto, mesmo método) e mapa por universo na Biblioteca |
 | Conhecimento 0.5 | Implementado; teste em aparelho pendente | Página de detalhe do conteúdo (metadados, relações navegáveis, fonte) com pergunta à IA local via Ollama no PC, restrita ao conteúdo aberto |
+| Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.

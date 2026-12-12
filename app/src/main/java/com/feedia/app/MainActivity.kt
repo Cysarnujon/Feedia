@@ -26,6 +26,9 @@ import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : Activity() {
     private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE, DETAIL }
@@ -166,6 +169,47 @@ class MainActivity : Activity() {
                 .put("evidence", entry.evidence).put("text", entry.text))
         }
         prefs.edit().putString("profile_entries", json.toString()).apply()
+    }
+
+    private data class LabAttempt(val id: String, val discoveryId: String, val discoveryTitle: String, val text: String, val createdAt: Long)
+
+    private fun labAttempts(): MutableList<LabAttempt> {
+        val json = runCatching { JSONArray(prefs.getString("lab_attempts", "[]")) }.getOrNull() ?: JSONArray()
+        return MutableList(json.length()) { i ->
+            val item = json.optJSONObject(i) ?: JSONObject()
+            LabAttempt(item.optString("id"), item.optString("discoveryId"), item.optString("title"), item.optString("text"), item.optLong("createdAt"))
+        }
+    }
+
+    private fun saveLabAttempts(attempts: List<LabAttempt>) {
+        val json = JSONArray()
+        attempts.forEach { a ->
+            json.put(JSONObject().put("id", a.id).put("discoveryId", a.discoveryId).put("title", a.discoveryTitle)
+                .put("text", a.text).put("createdAt", a.createdAt))
+        }
+        prefs.edit().putString("lab_attempts", json.toString()).apply()
+    }
+
+    private fun registerLabAttempt(item: Discovery) {
+        val input = EditText(this).apply {
+            hint = "O que você fez, aprendeu ou concluiu neste experimento?"
+            minLines = 3
+            gravity = Gravity.TOP
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Registrar tentativa")
+            .setMessage(item.title)
+            .setView(input)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Registrar") { _, _ ->
+                val value = input.text.toString().trim()
+                if (value.isNotEmpty()) {
+                    val attempts = labAttempts()
+                    attempts.add(0, LabAttempt(UUID.randomUUID().toString(), item.id, item.title, value, System.currentTimeMillis()))
+                    saveLabAttempts(attempts)
+                    renderContent()
+                }
+            }.show()
     }
 
     private fun editProfileEntry(existing: ProfileEntry? = null) {
@@ -598,6 +642,78 @@ class MainActivity : Activity() {
                 background = rounded(Color.WHITE, line, 10)
             })
             content.addView(space(8))
+        }
+        content.addView(space(18))
+        content.addView(label("LABORATÓRIO", 9, accent, true))
+        content.addView(title("Experimentos práticos", 22))
+        content.addView(body("Use as Possibilidades do Explorar como experimentos: registre tentativas, dificuldades e resultados."))
+        content.addView(space(10))
+        discoveries.filter { it.category == "Possibilidades" }.forEach { item ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(10))
+                background = rounded(Color.WHITE, line, 12)
+            }
+            card.addView(label(item.type, 9, accent, true))
+            card.addView(body(item.title))
+            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            actions.addView(Button(this@MainActivity).apply {
+                text = "Iniciar experimento"
+                isAllCaps = false
+                textSize = 11f
+                setTextColor(ink)
+                setBackgroundColor(Color.TRANSPARENT)
+                setOnClickListener { registerLabAttempt(item) }
+            }, LinearLayout.LayoutParams(0, dp(40), 1f))
+            actions.addView(Button(this@MainActivity).apply {
+                text = "Detalhes"
+                isAllCaps = false
+                textSize = 11f
+                setTextColor(accent)
+                setBackgroundColor(Color.TRANSPARENT)
+                setOnClickListener { openDetail(item) }
+            })
+            card.addView(actions)
+            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        }
+        content.addView(space(10))
+        val attempts = labAttempts()
+        if (attempts.isEmpty()) {
+            content.addView(body("Nenhuma tentativa registrada ainda. Comece um experimento acima."))
+        } else {
+            content.addView(label("SUAS TENTATIVAS · ${attempts.size}", 9, muted, true))
+            val fmt = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("pt", "BR"))
+            attempts.forEach { att ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(14), dp(12), dp(14), dp(10))
+                    background = rounded(Color.WHITE, line, 12)
+                }
+                card.addView(label(att.discoveryTitle.uppercase(), 9, accent, true))
+                card.addView(body(att.text))
+                card.addView(label(fmt.format(Date(att.createdAt)), 9, muted, true))
+                val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                actions.addView(Button(this@MainActivity).apply {
+                    text = "Excluir tentativa"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(accent)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener {
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Excluir tentativa?")
+                            .setMessage("Essa tentativa será removida do laboratório deste aparelho.")
+                            .setNegativeButton("Cancelar", null)
+                            .setPositiveButton("Excluir") { _, _ ->
+                                saveLabAttempts(labAttempts().filterNot { it.id == att.id })
+                                renderContent()
+                            }
+                            .show()
+                    }
+                })
+                card.addView(actions)
+                content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+            }
         }
     }
 
