@@ -394,6 +394,90 @@ class MainActivity : Activity() {
         }
     }
 
+    private data class Recommendation(val item: Discovery, val score: Int, val reasons: List<String>)
+
+    private fun usefulIds(): MutableSet<String> = prefs.getStringSet("useful", emptySet())?.toMutableSet() ?: mutableSetOf()
+    private fun dismissedIds(): MutableSet<String> = prefs.getStringSet("dismissed", emptySet())?.toMutableSet() ?: mutableSetOf()
+
+    private fun normalizeText(s: String): String =
+        java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
+
+    private fun recommendations(): List<Recommendation> {
+        val saved = discoveries.filter { savedIds().contains(it.id) }
+        val usefulSet = usefulIds()
+        val useful = discoveries.filter { usefulSet.contains(it.id) }
+        val dismissed = dismissedIds()
+        val perfil = profileEntries()
+        if (saved.isEmpty() && perfil.isEmpty() && useful.isEmpty()) return emptyList()
+        val savedUniverses = saved.map { metaFor(it).universe }.toSet()
+        val savedConcepts = saved.flatMap { metaFor(it).concepts }.map { normalizeText(it) }.toSet()
+        val usefulUniverses = useful.map { metaFor(it).universe }.toSet()
+        val usefulConcepts = useful.flatMap { metaFor(it).concepts }.map { normalizeText(it) }.toSet()
+        val savedIdsSet = saved.map { it.id }.toSet()
+        val attemptDiscoveryIds = labAttempts().map { it.discoveryId }.toSet()
+        val resultado = mutableListOf<Recommendation>()
+        discoveries.forEach { item ->
+            if (savedIdsSet.contains(item.id) || dismissed.contains(item.id)) return@forEach
+            val meta = metaFor(item)
+            var score = 0
+            val reasons = mutableListOf<String>()
+            if (savedUniverses.contains(meta.universe)) {
+                score += 3
+                reasons += "Você já salvou conteúdos em ${meta.universe}"
+            }
+            val commonSaved = meta.concepts.filter { savedConcepts.contains(normalizeText(it)) }
+            if (commonSaved.isNotEmpty()) {
+                score += minOf(6, commonSaved.size * 2)
+                reasons += "Conceitos em comum com sua biblioteca: " + commonSaved.joinToString(", ")
+            }
+            if (!usefulSet.contains(item.id) && usefulUniverses.contains(meta.universe)) {
+                score += 2
+                reasons += "Universo de algo que você marcou como útil"
+            }
+            val commonUseful = meta.concepts.filter { usefulConcepts.contains(normalizeText(it)) }
+            if (!usefulSet.contains(item.id) && commonUseful.isNotEmpty()) {
+                score += 2
+                reasons += "Conceitos de algo que você marcou como útil: " + commonUseful.joinToString(", ")
+            }
+            val hay = normalizeText(item.title + " " + item.description + " " + item.detail + " " + item.type + " " + meta.concepts.joinToString(" "))
+            perfil.forEach { entry ->
+                val tokens = normalizeText(entry.text).split(Regex("[^a-z0-9]+")).filter { it.length >= 4 }.distinct()
+                if (tokens.any { hay.contains(it) }) {
+                    score += when (entry.type) {
+                        "Interesse", "Objetivo" -> 3
+                        "Conhecimento", "Habilidade" -> 2
+                        else -> 1
+                    }
+                    reasons += "Relacionado ao seu ${entry.type.lowercase()}: ${entry.text.take(60)}"
+                }
+            }
+            val relSalva = relationsFor(item).firstOrNull { savedIdsSet.contains(it.first.id) }
+            if (relSalva != null) {
+                score += 2
+                reasons += "Relacionado a algo que você salvou: ${relSalva.first.title}"
+            }
+            val relTentativa = relationsFor(item).firstOrNull { attemptDiscoveryIds.contains(it.first.id) }
+            if (relTentativa != null) {
+                score += 2
+                reasons += "Relacionado ao seu experimento em: ${relTentativa.first.title}"
+            }
+            if (meta.confidence == "Alta") {
+                score += 1
+                reasons += "Fonte primária/oficial (confiança alta)"
+            }
+            if (!savedUniverses.contains(meta.universe) && score > 0) {
+                score += 1
+                reasons += "Universo novo na sua biblioteca (descoberta inesperada)"
+            }
+            if (score > 0) resultado += Recommendation(item, score, reasons.distinct())
+        }
+        return resultado.sortedWith(
+            compareByDescending<Recommendation> { it.score }
+                .thenBy { if (metaFor(it.item).confidence == "Alta") 0 else 1 }
+                .thenBy { it.item.title }
+        ).take(5)
+    }
+
     private fun renderExplore() {
         content.addView(label("SEU ESPAÇO DE DESCOBERTA", 9, accent, true))
         content.addView(title("O que podemos descobrir hoje?", 27))
@@ -423,7 +507,49 @@ class MainActivity : Activity() {
         if (results.isEmpty()) content.addView(body("Nenhum resultado. Experimente outra busca ou categoria."))
         results.forEach { content.addView(discoveryCard(it)) }
         content.addView(space(8))
-        content.addView(body("Esta é uma seleção inicial de conteúdos reais com fontes externas. O feed ainda não é atualizado automaticamente e não usa recomendações personalizadas por IA."))
+        content.addView(space(14))
+        content.addView(label("RECOMENDAÇÕES PARA VOCÊ", 9, accent, true))
+        content.addView(body("Locais e explicáveis: cada recomendação mostra o motivo (seu perfil, sua biblioteca, seus experimentos ou uma fonte confiável), sem IA na nuvem."))
+        val recs = recommendations()
+        if (recs.isEmpty()) {
+            content.addView(body("Adicione interesses no Perfil ou salve conteúdos na biblioteca para receber recomendações."))
+        } else {
+            recs.forEach { rec ->
+                content.addView(body("Por quê: " + rec.reasons.joinToString(" · ")))
+                content.addView(discoveryCard(rec.item))
+                if (usefulIds().contains(rec.item.id)) content.addView(body("Marcado como útil ✓"))
+                val fb = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                fb.addView(Button(this@MainActivity).apply {
+                    text = "Útil"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(ink)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener {
+                        val ids = usefulIds()
+                        ids.add(rec.item.id)
+                        prefs.edit().putStringSet("useful", ids).apply()
+                        renderContent()
+                    }
+                }, LinearLayout.LayoutParams(0, dp(40), 1f))
+                fb.addView(Button(this@MainActivity).apply {
+                    text = "Ignorar"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(accent)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener {
+                        val ids = dismissedIds()
+                        ids.add(rec.item.id)
+                        prefs.edit().putStringSet("dismissed", ids).apply()
+                        renderContent()
+                    }
+                })
+                content.addView(fb)
+                content.addView(space(10))
+            }
+        }
+        content.addView(body("Seleção inicial de conteúdos reais com fontes externas. O feed ainda não é atualizado automaticamente; as recomendações acima são locais e explicáveis."))
     }
 
     private fun discoveryCard(item: Discovery): View {

@@ -184,10 +184,12 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [x] Permitir perguntas contextualizadas sobre o conteúdo aberto via IA local (Ollama no PC configurável no Perfil; resposta restrita ao conteúdo, com recusa explícita quando a resposta não está nele).
 
 ### Etapa 5 — inteligência de descoberta
-- [ ] Personalização gradual e recomendações explicáveis.
+- [x] Personalização gradual e recomendações explicáveis (base local sem IA: perfil, biblioteca, experimentos e feedback Útil/Ignorar, sempre com o motivo exibido).
 - [ ] Curadoria baseada em qualidade, evidência e utilidade, não só popularidade.
+  - [x] Sinais iniciais de qualidade/evidência nas recomendações (confiança editorial/fonte primária).
 - [ ] Identificação de clickbait, superficialidade e promessas enganosas.
 - [ ] Descobertas inesperadas e diversidade de assuntos.
+  - [x] Bônus de descoberta para universo novo na biblioteca quando já há um motivo de relevância.
 - [ ] Medir utilidade por aprendizagem e aplicação, não por tempo de tela.
 
 ### Etapa 6 — laboratório e perfil evolutivo
@@ -264,6 +266,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Conhecimento 0.5 | Implementado; teste em aparelho pendente | Página de detalhe do conteúdo (metadados, relações navegáveis, fonte) com pergunta à IA local via Ollama no PC, restrita ao conteúdo aberto |
 | Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |
 | Projetos 0.7 | Base inicial implementada; teste em aparelho pendente | Projetos estruturados: etapas marcáveis com progresso, data de criação e exclusão (arquivos/versões/histórico ainda pendentes) |
+| Descoberta 0.5 | Base inicial implementada; teste em aparelho pendente | Recomendações locais explicáveis no Explorar (perfil/biblioteca/experimentos/feedback), sem IA nem nuvem |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
