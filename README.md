@@ -300,6 +300,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - Gerar etapas com IA local (Etapa 7) implementado nos commits `0ba4481`/`fe6eab2`: botão por projeto pede lista numerada ao Ollama do PC, deduplica contra etapas existentes e só adiciona após confirmação; build Android run `48924998651` concluiu com sucesso. Teste em aparelho real pendente.
 - Resumo de utilidade (Etapa 5) implementado no commit `c4c4e80`: seção no Perfil com salvos, úteis, tentativas, progresso de projetos e composição declarada/demonstrada/hipótese do perfil (sem medir tempo de tela); build Android run `48925256742` concluiu com sucesso. Teste em aparelho real pendente.
 - Conexão Laboratório→Perfil (Etapa 6) implementada no commit `28bf519`: tentativa registrada como habilidade demonstrada no perfil com um toque, sem duplicar; build Android run `48925508878` concluiu com sucesso. Teste em aparelho real pendente.
+- Linha do tempo da evolução (Etapa 6) implementada no commit `fc594cd` (rebasado sobre os commits do ícone do app de `bf6d92b`): registros do perfil com data de criação e linha do tempo misturando perfil, tentativas e eventos de projetos; build Android run `48931186005` concluiu com sucesso. Teste em aparelho real pendente.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
