@@ -291,6 +291,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - Divergências e atualizações (Etapa 4) implementadas no commit `1474dca`: nota de divergência/limite e de atualização por conteúdo no detalhe e selo “verificar na fonte” nos cards sem data registrada; build Android run `48922179324` concluiu com sucesso. Teste em aparelho real pendente.
 - Papéis de instrutora/avaliadora no Laboratório (Etapa 6) implementados no commit `2d1daab`: botões por tentativa via IA local (Ollama no PC), restritos ao conteúdo de referência e ao texto da tentativa; build Android run `48923119714` concluiu com sucesso. Teste em aparelho real pendente.
 - Arquivos e histórico por projeto (Etapa 7) implementados no commit `1515abd`: anexar arquivos pelo seletor do sistema com permissão persistida (abrir/remover) e histórico de eventos do projeto; build Android run `48924191105` concluiu com sucesso. Teste em aparelho real pendente.
+- Mapa visual do conhecimento (Etapa 9 inicial) implementado no commit `67a8ece`: aba Mapa com nós por universo e linhas das relações registradas (toque abre o detalhe), sobre a mesma base da Biblioteca; build Android run `48924506143` concluiu com sucesso. Teste em aparelho real pendente.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
