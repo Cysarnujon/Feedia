@@ -170,6 +170,7 @@ class MainActivity : Activity() {
 
     private var page = Page.EXPLORE
     private var category = "Descobertas"
+    private var universeFilter = "Todos"
     private var detailId: String? = null
     private var detailReturnPage: Page = Page.EXPLORE
     private lateinit var root: LinearLayout
@@ -752,10 +753,24 @@ class MainActivity : Activity() {
             categories.addView(b, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(4) })
         }
         content.addView(categories)
+        content.addView(space(10))
+        val universeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        (listOf("Todos") + discoveries.map { metaFor(it).universe }.distinct().sorted()).forEach { name ->
+            val b = Button(this).apply {
+                text = name
+                textSize = 10f
+                isAllCaps = false
+                setTextColor(if (universeFilter == name) Color.WHITE else ink)
+                background = rounded(if (universeFilter == name) ink else Color.WHITE, line, 18)
+                setOnClickListener { universeFilter = name; renderContent() }
+            }
+            universeRow.addView(b, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(4) })
+        }
+        content.addView(universeRow)
         content.addView(space(18))
         val q = searchText.trim().lowercase()
-        val results = discoveries.filter { it.category == category }.filter { it.id != destaque.id }.filter {
-            q.isBlank() || (it.title + " " + it.description + " " + it.type).lowercase().contains(q)
+        val results = discoveries.filter { it.category == category }.filter { universeFilter == "Todos" || metaFor(it).universe == universeFilter }.filter { it.id != destaque.id }.filter {
+            q.isBlank() || (it.title + " " + it.description + " " + it.type + " " + metaFor(it).universe + " " + metaFor(it).concepts.joinToString(" ")).lowercase().contains(q)
         }
         content.addView(space(14))
         content.addView(label("RECOMENDAÇÕES PARA VOCÊ", 9, accent, true))
@@ -801,7 +816,7 @@ class MainActivity : Activity() {
         }
         content.addView(label("CONTEÚDOS SELECIONADOS · ${results.size} ITENS", 9, muted, true))
         content.addView(space(8))
-        if (results.isEmpty()) content.addView(body("Nenhum resultado. Experimente outra busca ou categoria."))
+        if (results.isEmpty()) content.addView(body(if (universeFilter != "Todos") "Nenhum conteúdo neste universo com essa busca. Toque em Todos para ver tudo." else "Nenhum resultado. Experimente outra busca ou categoria."))
         results.forEach { content.addView(discoveryCard(it)) }
         content.addView(space(8))
         content.addView(body("Seleção inicial de conteúdos reais com fontes externas. O feed ainda não é atualizado automaticamente; as recomendações são locais e explicáveis."))
