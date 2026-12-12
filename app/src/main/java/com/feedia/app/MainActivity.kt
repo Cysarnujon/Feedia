@@ -608,15 +608,13 @@ class MainActivity : Activity() {
         return u.trimEnd('/')
     }
 
-    private fun askOllama(baseRaw: String, model: String, item: Discovery, pergunta: String): String {
+    private fun askOllamaPrompt(baseRaw: String, model: String, sistema: String, usuario: String): String {
         val base = normalizeOllamaUrl(baseRaw)
         if (base.isEmpty()) throw IllegalStateException("URL do Ollama não configurada (Perfil → IA local).")
-        val sistema = "Você é o assistente de leitura do Feedia. Responda em português brasileiro, curto (até 3 frases, salvo se pedirem resumo), SOMENTE com base no conteúdo fornecido. Se a resposta não estiver no conteúdo, responda exatamente: Não encontrei isso no conteúdo. Não invente fatos, fontes ou links."
-        val usuario = "Conteúdo:\nTítulo: ${item.title}\nFonte: ${item.sourceLabel}\n\n${item.detail}\n\nPergunta: $pergunta"
         val payload = JSONObject()
             .put("model", model)
             .put("stream", false)
-            .put("options", JSONObject().put("temperature", 0.2).put("num_predict", 260))
+            .put("options", JSONObject().put("temperature", 0.2).put("num_predict", 300))
             .put("messages", JSONArray()
                 .put(JSONObject().put("role", "system").put("content", sistema))
                 .put(JSONObject().put("role", "user").put("content", usuario)))
@@ -634,6 +632,12 @@ class MainActivity : Activity() {
         if (code !in 200..299) throw IllegalStateException("HTTP $code — ${corpo.take(180)}")
         val content = JSONObject(corpo).optJSONObject("message")?.optString("content").orEmpty().trim()
         return content.ifBlank { "A IA respondeu vazio." }
+    }
+
+    private fun askOllama(baseRaw: String, model: String, item: Discovery, pergunta: String): String {
+        val sistema = "Você é o assistente de leitura do Feedia. Responda em português brasileiro, curto (até 3 frases, salvo se pedirem resumo), SOMENTE com base no conteúdo fornecido. Se a resposta não estiver no conteúdo, responda exatamente: Não encontrei isso no conteúdo. Não invente fatos, fontes ou links."
+        val usuario = "Conteúdo:\nTítulo: ${item.title}\nFonte: ${item.sourceLabel}\n\n${item.detail}\n\nPergunta: $pergunta"
+        return askOllamaPrompt(baseRaw, model, sistema, usuario)
     }
 
     private fun renderDetail() {
@@ -925,7 +929,54 @@ class MainActivity : Activity() {
                 card.addView(label(att.discoveryTitle.uppercase(), 9, accent, true))
                 card.addView(body(att.text))
                 card.addView(label(fmt.format(Date(att.createdAt)), 9, muted, true))
+                val feedback = body("")
+                val consultar: (String, String, Button) -> Unit = { sistema, rotulo, botao ->
+                    val url = aiUrl()
+                    if (url.isBlank()) {
+                        feedback.text = "Configure o endereço do Ollama no Perfil → IA Local e salve."
+                    } else {
+                        botao.isEnabled = false
+                        feedback.text = "Consultando IA local ($rotulo)..."
+                        val descoberta = discoveries.firstOrNull { it.id == att.discoveryId }
+                        val contexto = descoberta?.let { "Conteúdo de referência:\nTítulo: ${it.title}\nFonte: ${it.sourceLabel}\n\n${it.detail}\n\n" } ?: ""
+                        val usuario = contexto + "Tentativa registrada pelo usuário:\n${att.text}"
+                        Thread {
+                            try {
+                                val resp = askOllamaPrompt(url, aiModel(), sistema, usuario)
+                                runOnUiThread {
+                                    feedback.text = rotulo + ": " + resp
+                                    botao.isEnabled = true
+                                }
+                            } catch (e: Exception) {
+                                runOnUiThread {
+                                    feedback.text = "Não consegui falar com o Ollama do PC: ${e.message}"
+                                    botao.isEnabled = true
+                                }
+                            }
+                        }.start()
+                    }
+                }
                 val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                actions.addView(Button(this@MainActivity).apply {
+                    text = "Instrutora"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(ink)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener {
+                        consultar("Você é a instrutora do Laboratório do Feedia. Com base SOMENTE no conteúdo de referência e na tentativa fornecidos, explique em português, curto (até 4 frases), o conceito principal, aponte onde a tentativa está certa e proponha UM próximo passo prático pequeno. Se a tentativa não tiver relação com o conteúdo, diga isso. Não invente resultados que não estejam na tentativa.", "Instrutora", it as Button)
+                    }
+                }, LinearLayout.LayoutParams(0, dp(40), 1f))
+                actions.addView(Button(this@MainActivity).apply {
+                    text = "Avaliar"
+                    isAllCaps = false
+                    textSize = 11f
+                    setTextColor(accent)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener {
+                        consultar("Você é a avaliadora do Laboratório do Feedia. Avalie SOMENTE a tentativa fornecida, usando o conteúdo de referência como critério. Responda em português, curto: 1) o que está correto, 2) lacuna principal, 3) um ajuste concreto para a próxima tentativa. Não invente nada que não esteja na tentativa nem no conteúdo.", "Avaliar", it as Button)
+                    }
+                }, LinearLayout.LayoutParams(0, dp(40), 1f))
                 actions.addView(Button(this@MainActivity).apply {
                     text = "Excluir tentativa"
                     isAllCaps = false
@@ -945,6 +996,7 @@ class MainActivity : Activity() {
                     }
                 })
                 card.addView(actions)
+                card.addView(feedback)
                 content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
             }
         }

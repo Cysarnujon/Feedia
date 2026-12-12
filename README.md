@@ -195,8 +195,10 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 ### Etapa 6 — laboratório e perfil evolutivo
 - [x] Experiências, exercícios e desafios práticos (base inicial: experimentos derivados das Possibilidades, na tela Projetos → Laboratório).
 - [ ] Papéis de instrutora, parceira, avaliadora e orientadora.
+  - [x] Instrutora e avaliadora (base inicial): botões por tentativa no Laboratório, via IA local (Ollama no PC) com o conteúdo de referência + a tentativa registrada.
 - [ ] Registro de tentativas, feedback e evolução demonstrada.
   - [x] Registro inicial de tentativas no Laboratório (texto livre, data e exclusão, locais no aparelho).
+  - [x] Feedback inicial da IA local sobre tentativas (instrutora/avaliadora), sem inventar resultados fora da tentativa e do conteúdo de referência.
 - [ ] Perfil evolutivo com distinção entre fatos e hipóteses.
 - [ ] Conexão entre atividades, biblioteca e perfil.
 
@@ -265,6 +267,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Conhecimento 0.4 | Fundação implementada; teste em aparelho pendente | Metadados de universo/conceitos/data/confiança dos 10 itens do feed, relações tipadas entre conteúdos (ex.: mesmo assunto, mesmo método) e mapa por universo na Biblioteca |
 | Conhecimento 0.5 | Implementado; teste em aparelho pendente | Página de detalhe do conteúdo (metadados, relações navegáveis, fonte) com pergunta à IA local via Ollama no PC, restrita ao conteúdo aberto |
 | Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |
+| Laboratório 0.6b | Base inicial implementada; teste em aparelho pendente | Papéis de instrutora e avaliadora (IA local sobre a tentativa + conteúdo de referência) por tentativa registrada |
 | Projetos 0.7 | Base inicial implementada; teste em aparelho pendente | Projetos estruturados: etapas marcáveis com progresso, data de criação e exclusão (arquivos/versões/histórico ainda pendentes) |
 | Descoberta 0.5 | Base inicial implementada; teste em aparelho pendente | Recomendações locais explicáveis no Explorar (perfil/biblioteca/experimentos/feedback), sem IA nem nuvem |
 | Conhecimento 0.5b | Base inicial implementada; teste em aparelho pendente | Notas de divergência/limite e de atualização por conteúdo no detalhe; selo “verificar na fonte” nos cards sem data registrada |
