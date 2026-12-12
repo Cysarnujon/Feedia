@@ -429,8 +429,8 @@ class MainActivity : Activity() {
         }
         conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
         val code = conn.responseCode
-        val corpo = (if (code in 200..299) conn.inputStream else conn.errorStream)
-            ?.readBytes()?.decodeToString(Charsets.UTF_8).orEmpty()
+        val corpoBytes = (if (code in 200..299) conn.inputStream else conn.errorStream)?.readBytes()
+        val corpo = if (corpoBytes == null) "" else String(corpoBytes, Charsets.UTF_8)
         if (code !in 200..299) throw IllegalStateException("HTTP $code — ${corpo.take(180)}")
         val content = JSONObject(corpo).optJSONObject("message")?.optString("content").orEmpty().trim()
         return content.ifBlank { "A IA respondeu vazio." }
