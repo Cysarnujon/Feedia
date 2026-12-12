@@ -190,7 +190,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [ ] Identificação de clickbait, superficialidade e promessas enganosas.
 - [ ] Descobertas inesperadas e diversidade de assuntos.
   - [x] Bônus de descoberta para universo novo na biblioteca quando já há um motivo de relevância.
-- [ ] Medir utilidade por aprendizagem e aplicação, não por tempo de tela.
+- [x] Medir utilidade por aprendizagem e aplicação, não por tempo de tela (base inicial: resumo local no Perfil com salvos, úteis, tentativas, progresso de projetos e composição declarada/demonstrada/hipótese do perfil).
 
 ### Etapa 6 — laboratório e perfil evolutivo
 - [x] Experiências, exercícios e desafios práticos (base inicial: experimentos derivados das Possibilidades, na tela Projetos → Laboratório).
@@ -275,6 +275,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Projetos 0.7c | Base inicial implementada; teste em aparelho pendente | Gerar etapas com IA local (Ollama no PC) a partir da ideia do projeto, com confirmação antes de adicionar |
 | Mapa 0.9 | Base inicial implementada; teste em aparelho pendente | Aba Mapa visual: nós por universo, linhas das relações registradas, toque abre o detalhe; mesma base da Biblioteca |
 | Descoberta 0.5 | Base inicial implementada; teste em aparelho pendente | Recomendações locais explicáveis no Explorar (perfil/biblioteca/experimentos/feedback), sem IA nem nuvem |
+| Utilidade 0.5c | Base inicial implementada; teste em aparelho pendente | Resumo local de utilidade no Perfil (salvos, úteis, tentativas, progresso de projetos e composição do perfil), sem medir tempo de tela |
 | Conhecimento 0.5b | Base inicial implementada; teste em aparelho pendente | Notas de divergência/limite e de atualização por conteúdo no detalhe; selo “verificar na fonte” nos cards sem data registrada |
 
 ### Último estado conhecido

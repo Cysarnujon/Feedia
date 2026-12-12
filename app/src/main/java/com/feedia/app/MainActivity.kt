@@ -1400,6 +1400,19 @@ class MainActivity : Activity() {
             }
         }
         content.addView(space(14))
+        content.addView(label("RESUMO DA SUA ATIVIDADE", 9, accent, true))
+        content.addView(body("Utilidade medida por aplicação — salvar, marcar como útil, tentar e concluir etapas — não por tempo de tela."))
+        val tentativasResumo = labAttempts()
+        val projetosResumo = projects()
+        val etapasTotal = projetosResumo.sumOf { it.steps.size }
+        val etapasFeitas = projetosResumo.sumOf { p -> p.steps.count { it.done } }
+        val projetosComProgresso = projetosResumo.count { p -> p.steps.any { it.done } }
+        content.addView(body("Conteúdos salvos na biblioteca: ${savedIds().size}"))
+        content.addView(body("Recomendações marcadas como úteis: ${usefulIds().size}"))
+        content.addView(body("Tentativas no laboratório: ${tentativasResumo.size} em ${tentativasResumo.map { it.discoveryId }.distinct().size} experimento(s)"))
+        content.addView(body("Projetos: ${projetosResumo.size} · com progresso: $projetosComProgresso · etapas concluídas: $etapasFeitas de $etapasTotal"))
+        content.addView(body("Perfil: ${entries.size} informação(ões) — ${entries.count { it.evidence == "Informado por mim" }} declaradas, ${entries.count { it.evidence == "Demonstrado na prática" }} demonstradas, ${entries.count { it.evidence == "Hipótese da IA" }} hipóteses"))
+        content.addView(space(14))
         content.addView(label("IA LOCAL (OLLAMA NO PC)", 9, accent, true))
         content.addView(body("Endereço do Ollama rodando no seu PC na mesma Wi-Fi (ex.: http://192.168.0.127:11434). No PC, rode o Ollama com OLLAMA_HOST=0.0.0.0:11434 e libere a porta 11434 no firewall — sem isso, a pergunta sobre o conteúdo não conecta."))
         val aiUrlInput = EditText(this).apply {
