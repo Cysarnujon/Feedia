@@ -783,10 +783,14 @@ class MainActivity : Activity() {
         }
         content.addView(universeRow)
         content.addView(space(18))
+        }
         val q = searchText.trim().lowercase()
-        val results = discoveries.filter { it.category == category }.filter { universeFilter == "Todos" || metaFor(it).universe == universeFilter }.filter { it.id != destaque.id }.filter {
+        val buscando = q.isNotBlank()
+        val baseBusca = if (buscando) discoveries.filter { universeFilter == "Todos" || metaFor(it).universe == universeFilter } else discoveries.filter { it.category == category }
+        val results = baseBusca.filter { it.id != destaque.id }.filter {
             q.isBlank() || (it.title + " " + it.description + " " + it.type + " " + metaFor(it).universe + " " + metaFor(it).concepts.joinToString(" ")).lowercase().contains(q)
         }
+        if (searchText.isBlank()) {
         content.addView(space(14))
         content.addView(label("RECOMENDAÇÕES PARA VOCÊ", 9, accent, true))
         content.addView(body("Locais e explicáveis: cada recomendação mostra o motivo (seu perfil, sua biblioteca, seus experimentos ou uma fonte confiável), sem IA na nuvem."))
@@ -829,9 +833,14 @@ class MainActivity : Activity() {
                 content.addView(space(10))
             }
         }
-        content.addView(label("CONTEÚDOS SELECIONADOS · ${results.size} ITENS", 9, muted, true))
+        content.addView(label(if (buscando) "RESULTADOS DA BUSCA · ${results.size} ITENS (TODAS AS CATEGORIAS)" else "CONTEÚDOS SELECIONADOS · ${results.size} ITENS", 9, muted, true))
         content.addView(space(8))
-        if (results.isEmpty()) content.addView(body(if (universeFilter != "Todos") "Nenhum conteúdo neste universo com essa busca. Toque em Todos para ver tudo." else "Nenhum resultado. Experimente outra busca ou categoria."))
+        if (results.isEmpty()) content.addView(body(when {
+            buscando && universeFilter != "Todos" -> "Nada neste universo para \"$q\". Toque em Todos ou mude a busca."
+            buscando -> "Nada encontrado para \"$q\". Tente um conceito, como \"espectroscopia\" ou \"memória\"."
+            universeFilter != "Todos" -> "Nenhum conteúdo neste universo com essa busca. Toque em Todos para ver tudo."
+            else -> "Nenhum resultado. Experimente outra busca ou categoria."
+        }))
         results.forEach { content.addView(discoveryCard(it)) }
         content.addView(space(8))
         content.addView(body("Seleção inicial de conteúdos reais com fontes externas. O feed ainda não é atualizado automaticamente; as recomendações são locais e explicáveis."))
