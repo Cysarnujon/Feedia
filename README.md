@@ -276,6 +276,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - Fundação do conhecimento (Etapa 4 inicial) implementada no commit `1a96417`: metadados de universo/conceitos/data/confiança dos 10 itens, relações tipadas entre conteúdos no detalhe e mapa por universo na Biblioteca; build Android run `48853398709` concluiu com sucesso. Teste em aparelho real pendente.
 - Página de detalhe do conteúdo com pergunta à IA local (Ollama no PC, URL/modelo configuráveis no Perfil; padrão `qwen2.5:0.5b`, resposta restrita ao conteúdo) implementada nos commits `1c7396b`/`e166a05`; build Android run `48916092716` concluiu com sucesso. Teste em aparelho real pendente.
 - Laboratório inicial (Etapa 6) implementado no commit `066432f`: experimentos derivados das Possibilidades com registro local de tentativas (texto/data) e exclusão, na tela Projetos; build Android run `48918721009` concluiu com sucesso. Teste em aparelho real pendente.
+- Projetos estruturados (Etapa 7 inicial) implementados no commit `da07319`: etapas marcáveis com progresso, data de criação e exclusão, com migração dos projetos antigos (só nome); build Android run `48921266545` concluiu com sucesso. Teste em aparelho real pendente.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
