@@ -205,6 +205,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 ### Etapa 7 — projetos e motor de realização
 - [ ] Etapas, tarefas, arquivos, versões e histórico.
   - [x] Base inicial: projetos com etapas marcáveis, progresso, data de criação e exclusão (migra projetos antigos só com nome).
+  - [x] Arquivos anexados por projeto via seletor do sistema (permissão persistida de leitura, abrir/remover) e histórico de eventos do projeto (criação, etapas e arquivos).
 - [ ] Transformar ideias em planos executáveis.
 - [ ] Pesquisar oportunidades e necessidades reais com fontes.
 - [ ] Apoiar a criação de produtos, serviços e soluções.
@@ -269,6 +270,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Laboratório 0.6 | Base inicial implementada; teste em aparelho pendente | Experimentos práticos a partir das Possibilidades, com registro local de tentativas (texto/data) e exclusão |
 | Laboratório 0.6b | Base inicial implementada; teste em aparelho pendente | Papéis de instrutora e avaliadora (IA local sobre a tentativa + conteúdo de referência) por tentativa registrada |
 | Projetos 0.7 | Base inicial implementada; teste em aparelho pendente | Projetos estruturados: etapas marcáveis com progresso, data de criação e exclusão (arquivos/versões/histórico ainda pendentes) |
+| Projetos 0.7b | Base inicial implementada; teste em aparelho pendente | Arquivos anexados por projeto (seletor do sistema com permissão persistida) e histórico de eventos; versões de arquivo ainda pendentes |
 | Descoberta 0.5 | Base inicial implementada; teste em aparelho pendente | Recomendações locais explicáveis no Explorar (perfil/biblioteca/experimentos/feedback), sem IA nem nuvem |
 | Conhecimento 0.5b | Base inicial implementada; teste em aparelho pendente | Notas de divergência/limite e de atualização por conteúdo no detalhe; selo “verificar na fonte” nos cards sem data registrada |
 

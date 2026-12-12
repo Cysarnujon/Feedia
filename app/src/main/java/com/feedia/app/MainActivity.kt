@@ -22,6 +22,7 @@ import android.widget.Spinner
 import android.widget.ArrayAdapter
 import android.widget.TextView
 import android.widget.Toast
+import android.provider.OpenableColumns
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONArray
@@ -35,7 +36,9 @@ class MainActivity : Activity() {
     private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE, DETAIL }
     private data class ProfileEntry(val id: String, val type: String, val evidence: String, val text: String)
     private data class ProjectStep(val id: String, val text: String, val done: Boolean)
-    private data class Project(val id: String, val name: String, val createdAt: Long, val steps: MutableList<ProjectStep>)
+    private data class ProjectFile(val id: String, val name: String, val uri: String, val addedAt: Long)
+    private data class ProjectHistory(val id: String, val text: String, val createdAt: Long)
+    private data class Project(val id: String, val name: String, val createdAt: Long, val steps: MutableList<ProjectStep>, val files: MutableList<ProjectFile>, val history: MutableList<ProjectHistory>)
     private data class Discovery(
         val id: String,
         val category: String,
@@ -156,14 +159,24 @@ class MainActivity : Activity() {
         for (i in 0 until json.length()) {
             val item = json.opt(i)
             if (item is String) {
-                result += Project("legado-$i", item, 0L, mutableListOf())
+                result += Project("legado-$i", item, 0L, mutableListOf(), mutableListOf(), mutableListOf())
             } else if (item is JSONObject) {
                 val stepsJson = item.optJSONArray("steps") ?: JSONArray()
                 val steps = MutableList(stepsJson.length()) { j ->
                     val s = stepsJson.optJSONObject(j) ?: JSONObject()
                     ProjectStep(s.optString("id").ifBlank { "passo-$i-$j" }, s.optString("text"), s.optBoolean("done"))
                 }
-                result += Project(item.optString("id").ifBlank { "projeto-$i" }, item.optString("name"), item.optLong("createdAt"), steps)
+                val filesJson = item.optJSONArray("files") ?: JSONArray()
+                val files = MutableList(filesJson.length()) { j ->
+                    val f = filesJson.optJSONObject(j) ?: JSONObject()
+                    ProjectFile(f.optString("id").ifBlank { "arquivo-$i-$j" }, f.optString("name"), f.optString("uri"), f.optLong("addedAt"))
+                }
+                val historyJson = item.optJSONArray("history") ?: JSONArray()
+                val history = MutableList(historyJson.length()) { j ->
+                    val h = historyJson.optJSONObject(j) ?: JSONObject()
+                    ProjectHistory(h.optString("id").ifBlank { "historico-$i-$j" }, h.optString("text"), h.optLong("createdAt"))
+                }
+                result += Project(item.optString("id").ifBlank { "projeto-$i" }, item.optString("name"), item.optLong("createdAt"), steps, files, history)
             }
         }
         return result
@@ -174,7 +187,11 @@ class MainActivity : Activity() {
         list.forEach { p ->
             val steps = JSONArray()
             p.steps.forEach { s -> steps.put(JSONObject().put("id", s.id).put("text", s.text).put("done", s.done)) }
-            json.put(JSONObject().put("id", p.id).put("name", p.name).put("createdAt", p.createdAt).put("steps", steps))
+            val files = JSONArray()
+            p.files.forEach { f -> files.put(JSONObject().put("id", f.id).put("name", f.name).put("uri", f.uri).put("addedAt", f.addedAt)) }
+            val history = JSONArray()
+            p.history.forEach { h -> history.put(JSONObject().put("id", h.id).put("text", h.text).put("createdAt", h.createdAt)) }
+            json.put(JSONObject().put("id", p.id).put("name", p.name).put("createdAt", p.createdAt).put("steps", steps).put("files", files).put("history", history))
         }
         return json
     }
@@ -290,6 +307,39 @@ class MainActivity : Activity() {
 
     private fun deleteProfileEntry(entry: ProfileEntry) {
         saveProfileEntries(profileEntries().filterNot { it.id == entry.id })
+        renderContent()
+    }
+
+    private var pendingFileProjectId: String? = null
+
+    private fun displayNameFor(uri: Uri): String? {
+        var nome: String? = null
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (idx >= 0) nome = cursor.getString(idx)
+            }
+        }
+        return nome
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 4107) return
+        val projectId = pendingFileProjectId
+        pendingFileProjectId = null
+        if (resultCode != RESULT_OK || projectId == null) return
+        val uri = data?.data ?: return
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (e: Exception) {
+        }
+        val nome = displayNameFor(uri) ?: uri.lastPathSegment ?: "Arquivo"
+        val atual = projects()
+        val alvo = atual.firstOrNull { it.id == projectId } ?: return
+        alvo.files.add(ProjectFile(UUID.randomUUID().toString(), nome, uri.toString(), System.currentTimeMillis()))
+        alvo.history.add(ProjectHistory(UUID.randomUUID().toString(), "Arquivo anexado: $nome", System.currentTimeMillis()))
+        saveProjects(atual)
         renderContent()
     }
 
@@ -828,6 +878,7 @@ class MainActivity : Activity() {
                         if (alvo != null && passo != null) {
                             val idx = alvo.steps.indexOf(passo)
                             alvo.steps[idx] = passo.copy(done = checked)
+                            alvo.history.add(ProjectHistory(UUID.randomUUID().toString(), (if (checked) "Etapa concluída: " else "Etapa reaberta: ") + passo.text, System.currentTimeMillis()))
                             saveProjects(atual)
                             renderContent()
                         }
@@ -852,11 +903,30 @@ class MainActivity : Activity() {
                             val texto = input.text.toString().trim()
                             if (texto.isNotEmpty()) {
                                 val atual = projects()
-                                atual.firstOrNull { it.id == project.id }?.steps?.add(ProjectStep(UUID.randomUUID().toString(), texto, false))
+                                atual.firstOrNull { it.id == project.id }?.let { alvo ->
+                                    alvo.steps.add(ProjectStep(UUID.randomUUID().toString(), texto, false))
+                                    alvo.history.add(ProjectHistory(UUID.randomUUID().toString(), "Etapa adicionada: $texto", System.currentTimeMillis()))
+                                }
                                 saveProjects(atual)
                                 renderContent()
                             }
                         }.show()
+                }
+            }, LinearLayout.LayoutParams(0, dp(40), 1f))
+            actions.addView(Button(this@MainActivity).apply {
+                text = "Anexar arquivo"
+                isAllCaps = false
+                textSize = 11f
+                setTextColor(ink)
+                setBackgroundColor(Color.TRANSPARENT)
+                setOnClickListener {
+                    pendingFileProjectId = project.id
+                    val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    }
+                    startActivityForResult(pick, 4107)
                 }
             }, LinearLayout.LayoutParams(0, dp(40), 1f))
             actions.addView(Button(this@MainActivity).apply {
@@ -878,6 +948,61 @@ class MainActivity : Activity() {
                 }
             })
             card.addView(actions)
+            if (project.files.isNotEmpty()) {
+                card.addView(label("ARQUIVOS · ${project.files.size}", 9, accent, true))
+                project.files.forEach { file ->
+                    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                    row.addView(body(file.name), LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(Button(this@MainActivity).apply {
+                        text = "Abrir"
+                        isAllCaps = false
+                        textSize = 11f
+                        setTextColor(ink)
+                        setBackgroundColor(Color.TRANSPARENT)
+                        setOnClickListener {
+                            val view = Intent(Intent.ACTION_VIEW).apply {
+                                setDataAndType(Uri.parse(file.uri), "*/*")
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            runCatching { startActivity(view) }.onFailure {
+                                Toast.makeText(this@MainActivity, "Nenhum app abriu este arquivo.", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    })
+                    row.addView(Button(this@MainActivity).apply {
+                        text = "Remover"
+                        isAllCaps = false
+                        textSize = 11f
+                        setTextColor(accent)
+                        setBackgroundColor(Color.TRANSPARENT)
+                        setOnClickListener {
+                            AlertDialog.Builder(this@MainActivity)
+                                .setTitle("Remover arquivo?")
+                                .setMessage("“${file.name}” sairá do projeto (o arquivo original no Android não é apagado).")
+                                .setNegativeButton("Cancelar", null)
+                                .setPositiveButton("Remover") { _, _ ->
+                                    val atual = projects()
+                                    atual.firstOrNull { it.id == project.id }?.let { alvo ->
+                                        alvo.files.removeAll { it.id == file.id }
+                                        alvo.history.add(ProjectHistory(UUID.randomUUID().toString(), "Arquivo removido: ${file.name}", System.currentTimeMillis()))
+                                    }
+                                    saveProjects(atual)
+                                    renderContent()
+                                }
+                                .show()
+                        }
+                    })
+                    card.addView(row)
+                }
+            }
+            card.addView(label("HISTÓRICO", 9, accent, true))
+            if (project.history.isEmpty()) {
+                card.addView(body("Sem registros ainda."))
+            } else {
+                project.history.takeLast(3).reversed().forEach { h ->
+                    card.addView(label(fmtProjeto.format(Date(h.createdAt)) + " · " + h.text, 9, muted, false))
+                }
+            }
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
         content.addView(space(18))
@@ -1012,7 +1137,8 @@ class MainActivity : Activity() {
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty()) {
                     val all = projects()
-                    all.add(Project(UUID.randomUUID().toString(), name, System.currentTimeMillis(), mutableListOf()))
+                    val agora = System.currentTimeMillis()
+                    all.add(Project(UUID.randomUUID().toString(), name, agora, mutableListOf(), mutableListOf(), mutableListOf(ProjectHistory(UUID.randomUUID().toString(), "Projeto criado", agora))))
                     saveProjects(all)
                     renderContent()
                 }
