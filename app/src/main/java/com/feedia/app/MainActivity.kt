@@ -5,6 +5,13 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.view.MotionEvent
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -33,7 +40,7 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : Activity() {
-    private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE, DETAIL }
+    private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE, DETAIL, MAP }
     private data class ProfileEntry(val id: String, val type: String, val evidence: String, val text: String)
     private data class ProjectStep(val id: String, val text: String, val done: Boolean)
     private data class ProjectFile(val id: String, val name: String, val uri: String, val addedAt: Long)
@@ -410,7 +417,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(8), 0, dp(4))
             background = rounded(Color.WHITE, line, 14)
         }
-        listOf("Explorar", "Biblioteca", "Projetos", "Perfil").forEachIndexed { index, title ->
+        listOf("Explorar" to Page.EXPLORE, "Biblioteca" to Page.LIBRARY, "Mapa" to Page.MAP, "Projetos" to Page.PROJECTS, "Perfil" to Page.PROFILE).forEach { (title, tabPage) ->
             nav.addView(Button(this).apply {
                 text = title
                 textSize = 10f
@@ -418,7 +425,7 @@ class MainActivity : Activity() {
                 setTextColor(ink)
                 setBackgroundColor(Color.TRANSPARENT)
                 setOnClickListener {
-                    page = Page.values()[index]
+                    page = tabPage
                     search.visibility = if (page == Page.EXPLORE) View.VISIBLE else View.GONE
                     render()
                 }
@@ -441,6 +448,7 @@ class MainActivity : Activity() {
             Page.PROJECTS -> renderProjects()
             Page.PROFILE -> renderProfile()
             Page.DETAIL -> renderDetail()
+            Page.MAP -> renderMap()
         }
     }
 
@@ -833,6 +841,125 @@ class MainActivity : Activity() {
         val saved = discoveries.filter { savedIds().contains(it.id) }
         if (saved.isEmpty()) content.addView(body("Sua biblioteca está vazia. Explore e salve algo para começar."))
         saved.forEach { content.addView(discoveryCard(it)) }
+    }
+
+    private inner class KnowledgeMapView(context: android.content.Context) : View(context) {
+        var onNodeTap: ((Discovery) -> Unit)? = null
+        private val centers = mutableMapOf<String, Pair<Float, Float>>()
+        private val nodePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            strokeWidth = 2f * resources.displayMetrics.density
+            color = accent
+        }
+        private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = 10f * resources.displayMetrics.density
+            color = ink
+            textAlign = Paint.Align.CENTER
+        }
+
+        private fun computeCenters(w: Float, h: Float) {
+            centers.clear()
+            val universes = discoveries.map { metaFor(it).universe }.distinct().sorted()
+            universes.forEachIndexed { ui, universe ->
+                val itens = discoveries.filter { metaFor(it).universe == universe }
+                val cx = w * if (ui == 0) 0.28f else 0.72f
+                val cy = h * if (ui == 0) 0.36f else 0.68f
+                val radius = min(w * 0.17f, h * 0.24f)
+                itens.forEachIndexed { idx, item ->
+                    if (itens.size == 1) {
+                        centers[item.id] = cx to cy
+                    } else {
+                        val ang = (-90.0 + idx * 360.0 / itens.size) * Math.PI / 180.0
+                        centers[item.id] = (cx + radius * cos(ang).toFloat()) to (cy + radius * sin(ang).toFloat())
+                    }
+                }
+            }
+        }
+
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            if (w > 0 && h > 0) computeCenters(w.toFloat(), h.toFloat())
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            if (centers.isEmpty() && width > 0) computeCenters(width.toFloat(), height.toFloat())
+            val density = resources.displayMetrics.density
+            knowledgeRelations.forEach { rel ->
+                val a = centers[rel.fromId]
+                val b = centers[rel.toId]
+                if (a != null && b != null) canvas.drawLine(a.first, a.second, b.first, b.second, linePaint)
+            }
+            val salvo = savedIds()
+            discoveries.forEach { item ->
+                val c = centers[item.id] ?: return@forEach
+                val r = 20f * density
+                nodePaint.style = Paint.Style.FILL
+                nodePaint.color = if (salvo.contains(item.id)) accent else Color.WHITE
+                canvas.drawCircle(c.first, c.second, r, nodePaint)
+                nodePaint.style = Paint.Style.STROKE
+                nodePaint.color = ink
+                nodePaint.strokeWidth = 2f * density
+                canvas.drawCircle(c.first, c.second, r, nodePaint)
+                canvas.drawText(item.id, c.first, c.second + r + 12f * density, textPaint)
+            }
+        }
+
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            if (event.action == MotionEvent.ACTION_UP) {
+                var best: Discovery? = null
+                var bestDist = Float.MAX_VALUE
+                discoveries.forEach { item ->
+                    val c = centers[item.id] ?: return@forEach
+                    val dx = event.x - c.first
+                    val dy = event.y - c.second
+                    val dist = sqrt(dx * dx + dy * dy)
+                    if (dist < bestDist) { bestDist = dist; best = item }
+                }
+                val escolhido = best
+                if (escolhido != null && bestDist <= 34f * resources.displayMetrics.density) {
+                    performClick()
+                    onNodeTap?.invoke(escolhido)
+                    return true
+                }
+            }
+            return super.onTouchEvent(event)
+        }
+
+        override fun performClick(): Boolean {
+            super.performClick()
+            return true
+        }
+    }
+
+    private fun renderMap() {
+        content.addView(label("MAPA VISUAL", 9, accent, true))
+        content.addView(title("Mapa do conhecimento", 27))
+        content.addView(body("Cada círculo é um conteúdo, agrupado por universo. As linhas são as relações registradas entre eles. Toque em um nó para abrir. Círculo preenchido = salvo na sua biblioteca."))
+        content.addView(space(12))
+        val mapView = KnowledgeMapView(this).apply {
+            background = rounded(Color.WHITE, line, 14)
+            onNodeTap = { item -> openDetail(item) }
+        }
+        content.addView(mapView, LinearLayout.LayoutParams(-1, dp(300)))
+        content.addView(space(8))
+        content.addView(body("Legenda: linhas = relações tipadas (detalhe de cada item mostra o tipo)."))
+        content.addView(space(12))
+        discoveries.map { metaFor(it).universe }.distinct().sorted().forEach { universe ->
+            content.addView(label(universe.uppercase(), 9, accent, true))
+            discoveries.filter { metaFor(it).universe == universe }.forEach { item ->
+                val salvo = savedIds().contains(item.id)
+                content.addView(Button(this).apply {
+                    text = (if (salvo) "● " else "○ ") + item.title
+                    isAllCaps = false
+                    gravity = Gravity.START
+                    setTextColor(ink)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener { openDetail(item) }
+                })
+            }
+            content.addView(space(8))
+        }
     }
 
     private fun renderProjects() {

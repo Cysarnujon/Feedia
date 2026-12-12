@@ -219,9 +219,9 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [ ] Aprovação para ações sensíveis ou irreversíveis.
 
 ### Etapa 9 — mapas de conhecimento
-- [ ] Mapas por universo e mapa geral.
+- [x] Mapas por universo e mapa geral (base inicial: aba Mapa com nós por universo e linhas das relações registradas).
 - [ ] Relações tipadas entre conhecimentos.
-- [ ] Biblioteca e mapas sincronizados na mesma base.
+- [x] Biblioteca e mapas sincronizados na mesma base (mesmos conteúdos/metadados; salvar reflete no mapa).
 - [ ] Novas conexões e conteúdos complementares.
 
 ---
@@ -271,6 +271,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Laboratório 0.6b | Base inicial implementada; teste em aparelho pendente | Papéis de instrutora e avaliadora (IA local sobre a tentativa + conteúdo de referência) por tentativa registrada |
 | Projetos 0.7 | Base inicial implementada; teste em aparelho pendente | Projetos estruturados: etapas marcáveis com progresso, data de criação e exclusão (arquivos/versões/histórico ainda pendentes) |
 | Projetos 0.7b | Base inicial implementada; teste em aparelho pendente | Arquivos anexados por projeto (seletor do sistema com permissão persistida) e histórico de eventos; versões de arquivo ainda pendentes |
+| Mapa 0.9 | Base inicial implementada; teste em aparelho pendente | Aba Mapa visual: nós por universo, linhas das relações registradas, toque abre o detalhe; mesma base da Biblioteca |
 | Descoberta 0.5 | Base inicial implementada; teste em aparelho pendente | Recomendações locais explicáveis no Explorar (perfil/biblioteca/experimentos/feedback), sem IA nem nuvem |
 | Conhecimento 0.5b | Base inicial implementada; teste em aparelho pendente | Notas de divergência/limite e de atualização por conteúdo no detalhe; selo “verificar na fonte” nos cards sem data registrada |
 
