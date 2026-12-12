@@ -38,6 +38,7 @@ import java.util.UUID
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.Calendar
 
 class MainActivity : Activity() {
     private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE, DETAIL, MAP }
@@ -692,10 +693,51 @@ class MainActivity : Activity() {
     }
 
     private fun renderExplore() {
+        val hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        val saudacao = when (hora) {
+            in 5..11 -> "Bom dia"
+            in 12..17 -> "Boa tarde"
+            else -> "Boa noite"
+        }
         content.addView(label("SEU ESPAÇO DE DESCOBERTA", 9, accent, true))
-        content.addView(title("O que podemos descobrir hoje?", 27))
-        content.addView(body("Conhecimento abre caminhos. Explore ideias, encontre conexões e transforme curiosidade em possibilidades."))
+        content.addView(title("$saudacao. O que podemos descobrir hoje?", 25))
+        content.addView(body(if (profileEntries().isNotEmpty() || savedIds().isNotEmpty()) "Selecionado para você a partir do seu perfil e da sua biblioteca — com os motivos mostrados logo abaixo." else "Conhecimento abre caminhos. Explore ideias, encontre conexões e transforme curiosidade em possibilidades."))
         content.addView(label("CURADORIA INICIAL · FONTES PÚBLICAS E VERIFICÁVEIS", 9, muted, true))
+        content.addView(space(14))
+        val ultimaTentativa = labAttempts().maxByOrNull { it.createdAt }
+        val projetoAtivo = projects().filter { p -> p.steps.isEmpty() || p.steps.any { !it.done } }.maxByOrNull { it.createdAt }
+        if (ultimaTentativa != null || projetoAtivo != null) {
+            content.addView(label("CONTINUE DE ONDE PAROU", 9, accent, true))
+            if (ultimaTentativa != null) {
+                val desc = discoveries.firstOrNull { it.id == ultimaTentativa.discoveryId }
+                if (desc != null) {
+                    val fmtContinue = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR"))
+                    content.addView(body("Sua última tentativa (${fmtContinue.format(Date(ultimaTentativa.createdAt))}): ${desc.title}"))
+                    content.addView(Button(this).apply {
+                        text = "Continuar esse conteúdo"
+                        isAllCaps = false
+                        setTextColor(accent)
+                        setBackgroundColor(Color.TRANSPARENT)
+                        setOnClickListener { openDetail(desc) }
+                    })
+                }
+            }
+            if (projetoAtivo != null) {
+                content.addView(body("Projeto em andamento: ${projetoAtivo.name} — ${projetoAtivo.steps.count { it.done }} de ${projetoAtivo.steps.size} etapas concluídas"))
+                content.addView(Button(this).apply {
+                    text = "Abrir projetos"
+                    isAllCaps = false
+                    setTextColor(accent)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener { page = Page.PROJECTS; render() }
+                })
+            }
+            content.addView(space(10))
+        }
+        val calNow = Calendar.getInstance()
+        val destaque = discoveries[(calNow.get(Calendar.DAY_OF_YEAR) + calNow.get(Calendar.YEAR) * 7) % discoveries.size]
+        content.addView(label("DESTAQUE DE HOJE", 9, accent, true))
+        content.addView(discoveryCard(destaque))
         content.addView(space(18))
         val categories = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf("Descobertas", "Conteúdos", "Possibilidades").forEach { name ->
@@ -712,14 +754,9 @@ class MainActivity : Activity() {
         content.addView(categories)
         content.addView(space(18))
         val q = searchText.trim().lowercase()
-        val results = discoveries.filter { it.category == category }.filter {
+        val results = discoveries.filter { it.category == category }.filter { it.id != destaque.id }.filter {
             q.isBlank() || (it.title + " " + it.description + " " + it.type).lowercase().contains(q)
         }
-        content.addView(label("CONTEÚDOS SELECIONADOS · ${results.size} ITENS", 9, muted, true))
-        content.addView(space(8))
-        if (results.isEmpty()) content.addView(body("Nenhum resultado. Experimente outra busca ou categoria."))
-        results.forEach { content.addView(discoveryCard(it)) }
-        content.addView(space(8))
         content.addView(space(14))
         content.addView(label("RECOMENDAÇÕES PARA VOCÊ", 9, accent, true))
         content.addView(body("Locais e explicáveis: cada recomendação mostra o motivo (seu perfil, sua biblioteca, seus experimentos ou uma fonte confiável), sem IA na nuvem."))
@@ -762,7 +799,12 @@ class MainActivity : Activity() {
                 content.addView(space(10))
             }
         }
-        content.addView(body("Seleção inicial de conteúdos reais com fontes externas. O feed ainda não é atualizado automaticamente; as recomendações acima são locais e explicáveis."))
+        content.addView(label("CONTEÚDOS SELECIONADOS · ${results.size} ITENS", 9, muted, true))
+        content.addView(space(8))
+        if (results.isEmpty()) content.addView(body("Nenhum resultado. Experimente outra busca ou categoria."))
+        results.forEach { content.addView(discoveryCard(it)) }
+        content.addView(space(8))
+        content.addView(body("Seleção inicial de conteúdos reais com fontes externas. O feed ainda não é atualizado automaticamente; as recomendações são locais e explicáveis."))
     }
 
     private fun discoveryCard(item: Discovery): View {
