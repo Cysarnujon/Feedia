@@ -311,6 +311,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - Papéis parceira/orientadora no Laboratório (Etapa 6) implementados no commit `57fd5e2`: diálogo multi-turno sobre a tentativa e orientação de próximo passo via IA local, restritos ao conteúdo de referência e à tentativa; build Android run `48931519434` concluiu com sucesso. Teste em aparelho real pendente.
 - Importar backup (Etapa 2) implementado no commit `2242847`: exportação completa (perfil, biblioteca, projetos, tentativas, úteis/ignoradas) e restauração por arquivo JSON no Perfil com confirmação e resumo de contagens; build Android run `48933258113` concluiu com sucesso. Teste em aparelho real pendente.
 - Sinais de alerta editorial (Etapa 5) implementados no commit `065b5ae`: regras transparentes (derivado, sem data, fonte ≤2021, título com promessa forte) no cartão e seção Alertas Editoriais no detalhe; build Android run `48936914852` concluiu com sucesso. Teste em aparelho real pendente.
+- Versões de arquivo por projeto (Etapa 7) implementadas no commit `0d3afe9`: anexos de mesmo nome identificados como v2, v3… no card, no histórico e na exportação (antigos recebem versão pela ordem); build Android run `48937633404` concluiu com sucesso. Teste em aparelho real pendente.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
