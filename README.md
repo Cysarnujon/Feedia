@@ -308,6 +308,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 - Linha do tempo da evolução (Etapa 6) implementada no commit `fc594cd` (rebasado sobre os commits do ícone do app de `bf6d92b`): registros do perfil com data de criação e linha do tempo misturando perfil, tentativas e eventos de projetos; build Android run `48931186005` concluiu com sucesso. Teste em aparelho real pendente.
 - Papéis parceira/orientadora no Laboratório (Etapa 6) implementados no commit `57fd5e2`: diálogo multi-turno sobre a tentativa e orientação de próximo passo via IA local, restritos ao conteúdo de referência e à tentativa; build Android run `48931519434` concluiu com sucesso. Teste em aparelho real pendente.
 - Importar backup (Etapa 2) implementado no commit `2242847`: exportação completa (perfil, biblioteca, projetos, tentativas, úteis/ignoradas) e restauração por arquivo JSON no Perfil com confirmação e resumo de contagens; build Android run `48933258113` concluiu com sucesso. Teste em aparelho real pendente.
+- Sinais de alerta editorial (Etapa 5) implementados no commit `065b5ae`: regras transparentes (derivado, sem data, fonte ≤2021, título com promessa forte) no cartão e seção Alertas Editoriais no detalhe; build Android run `48936914852` concluiu com sucesso. Teste em aparelho real pendente.
 - Próximo marco: instalar e testar o APK em aparelho Android real.
 
 ---
