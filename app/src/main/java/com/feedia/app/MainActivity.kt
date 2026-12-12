@@ -20,12 +20,15 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import android.widget.Toast
+import java.net.HttpURLConnection
+import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
 class MainActivity : Activity() {
-    private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE }
+    private enum class Page { EXPLORE, LIBRARY, PROJECTS, PROFILE, DETAIL }
     private data class ProfileEntry(val id: String, val type: String, val evidence: String, val text: String)
     private data class Discovery(
         val id: String,
@@ -132,6 +135,8 @@ class MainActivity : Activity() {
 
     private var page = Page.EXPLORE
     private var category = "Descobertas"
+    private var detailId: String? = null
+    private var detailReturnPage: Page = Page.EXPLORE
     private lateinit var root: LinearLayout
     private lateinit var content: LinearLayout
     private lateinit var search: EditText
@@ -312,6 +317,7 @@ class MainActivity : Activity() {
             Page.LIBRARY -> renderLibrary()
             Page.PROJECTS -> renderProjects()
             Page.PROFILE -> renderProfile()
+            Page.DETAIL -> renderDetail()
         }
     }
 
@@ -364,7 +370,7 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(ink)
             setBackgroundColor(Color.TRANSPARENT)
-            setOnClickListener { showDiscovery(item) }
+            setOnClickListener { openDetail(item) }
         }, LinearLayout.LayoutParams(0, dp(42), 1f))
         actions.addView(Button(this).apply {
             text = if (savedIds().contains(item.id)) "Salvo ✓" else "＋ Salvar"
@@ -384,26 +390,159 @@ class MainActivity : Activity() {
             .apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) } }
     }
 
-    private fun showDiscovery(item: Discovery) {
-        val meta = metaFor(item)
-        val rels = relationsFor(item)
-        val relText = if (rels.isEmpty()) "sem relações registradas" else rels.joinToString("\n") { "• ${it.second}: ${it.first.title}" }
-        val msg = item.detail +
-            "\n\nUniverso: " + meta.universe +
-            "\nConceitos: " + meta.concepts.joinToString(", ") +
-            "\nData da fonte: " + meta.date.ifBlank { "não registrada" } +
-            "\nConfiança editorial: " + meta.confidence +
-            "\nRelações:\n" + relText +
-            "\n\nFonte: " + item.sourceLabel
-        val builder = AlertDialog.Builder(this@MainActivity)
-            .setTitle(item.title)
-            .setMessage(msg)
-            .setNeutralButton("Abrir fonte") { _, _ -> openSource(item.sourceUrl) }
-            .setPositiveButton("Fechar", null)
-        if (rels.isNotEmpty()) {
-            builder.setNegativeButton("Ver relacionado") { _, _ -> showDiscovery(rels.first().first) }
+    private fun openDetail(item: Discovery) {
+        detailReturnPage = page
+        detailId = item.id
+        page = Page.DETAIL
+        render()
+    }
+
+    private fun aiUrl(): String = prefs.getString("ollama_url", "") ?: ""
+    private fun aiModel(): String = prefs.getString("ollama_model", "qwen2.5:0.5b")?.takeIf { it.isNotBlank() } ?: "qwen2.5:0.5b"
+
+    private fun normalizeOllamaUrl(raw: String): String {
+        var u = raw.trim().trimEnd('/')
+        if (u.isEmpty()) return ""
+        if (!u.startsWith("http://") && !u.startsWith("https://")) u = "http://$u"
+        if (u.endsWith("/api/chat")) u = u.dropLast("/api/chat".length).trimEnd('/')
+        return u.trimEnd('/')
+    }
+
+    private fun askOllama(baseRaw: String, model: String, item: Discovery, pergunta: String): String {
+        val base = normalizeOllamaUrl(baseRaw)
+        if (base.isEmpty()) throw IllegalStateException("URL do Ollama não configurada (Perfil → IA local).")
+        val sistema = "Você é o assistente de leitura do Feedia. Responda em português brasileiro, curto (até 3 frases, salvo se pedirem resumo), SOMENTE com base no conteúdo fornecido. Se a resposta não estiver no conteúdo, responda exatamente: Não encontrei isso no conteúdo. Não invente fatos, fontes ou links."
+        val usuario = "Conteúdo:\nTítulo: ${item.title}\nFonte: ${item.sourceLabel}\n\n${item.detail}\n\nPergunta: $pergunta"
+        val payload = JSONObject()
+            .put("model", model)
+            .put("stream", false)
+            .put("options", JSONObject().put("temperature", 0.2).put("num_predict", 260))
+            .put("messages", JSONArray()
+                .put(JSONObject().put("role", "system").put("content", sistema))
+                .put(JSONObject().put("role", "user").put("content", usuario)))
+        val conn = (URL("$base/api/chat").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 10000
+            readTimeout = 180000
+            setRequestProperty("Content-Type", "application/json")
+            doOutput = true
         }
-        builder.show()
+        conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+        val code = conn.responseCode
+        val corpo = (if (code in 200..299) conn.inputStream else conn.errorStream)
+            ?.readBytes()?.decodeToString(Charsets.UTF_8).orEmpty()
+        if (code !in 200..299) throw IllegalStateException("HTTP $code — ${corpo.take(180)}")
+        val content = JSONObject(corpo).optJSONObject("message")?.optString("content").orEmpty().trim()
+        return content.ifBlank { "A IA respondeu vazio." }
+    }
+
+    private fun renderDetail() {
+        val item = discoveries.firstOrNull { it.id == detailId }
+        if (item == null) {
+            detailId = null
+            page = detailReturnPage
+            renderContent()
+            return
+        }
+        val meta = metaFor(item)
+        content.addView(Button(this).apply {
+            text = "← Voltar"
+            isAllCaps = false
+            gravity = Gravity.START
+            setTextColor(ink)
+            setBackgroundColor(Color.TRANSPARENT)
+            setOnClickListener { page = detailReturnPage; render() }
+        })
+        content.addView(label(item.type, 9, accent, true))
+        content.addView(title(item.title, 24))
+        content.addView(body(item.description))
+        content.addView(space(6))
+        content.addView(label("UNIVERSO", 9, accent, true))
+        content.addView(body(meta.universe))
+        content.addView(label("CONCEITOS", 9, accent, true))
+        content.addView(body(meta.concepts.joinToString(", ")))
+        content.addView(label("DATA DA FONTE", 9, accent, true))
+        content.addView(body(meta.date.ifBlank { "não registrada" }))
+        content.addView(label("CONFIANÇA EDITORIAL", 9, accent, true))
+        content.addView(body(meta.confidence + " — fonte: " + item.sourceLabel))
+        content.addView(space(8))
+        content.addView(Button(this).apply {
+            text = "Abrir fonte original"
+            isAllCaps = false
+            setTextColor(ink)
+            background = rounded(Color.WHITE, line, 10)
+            setOnClickListener { openSource(item.sourceUrl) }
+        })
+        content.addView(space(14))
+        content.addView(label("CONTEÚDO", 9, accent, true))
+        content.addView(body(item.detail))
+        val rels = relationsFor(item)
+        if (rels.isNotEmpty()) {
+            content.addView(space(10))
+            content.addView(label("RELAÇÕES", 9, accent, true))
+            rels.forEach { (relacionado, rotulo) ->
+                content.addView(Button(this).apply {
+                    text = "$rotulo: ${relacionado.title}"
+                    isAllCaps = false
+                    gravity = Gravity.START
+                    setTextColor(accent)
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener {
+                        detailId = relacionado.id
+                        renderContent()
+                        content.post { (content.parent as? ScrollView)?.smoothScrollTo(0, 0) }
+                    }
+                })
+            }
+        }
+        content.addView(space(16))
+        content.addView(label("PERGUNTAR À IA LOCAL", 9, accent, true))
+        content.addView(body("Responde só com base neste conteúdo, usando o modelo do Ollama configurado no Perfil."))
+        val perguntaInput = EditText(this).apply {
+            hint = "Ex.: O que foi encontrado na atmosfera de K2-18 b?"
+            gravity = Gravity.TOP
+            minLines = 2
+        }
+        content.addView(perguntaInput, LinearLayout.LayoutParams(-1, -2))
+        content.addView(space(8))
+        val resposta = body("")
+        val askButton = Button(this).apply {
+            text = "Perguntar à IA"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = rounded(ink, ink, 10)
+        }
+        askButton.setOnClickListener {
+            val pergunta = perguntaInput.text.toString().trim()
+            if (pergunta.isEmpty()) {
+                Toast.makeText(this@MainActivity, "Digite uma pergunta primeiro.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val url = aiUrl()
+            if (url.isBlank()) {
+                resposta.text = "Configure o endereço do Ollama no PC em Perfil → IA Local (ex.: http://192.168.0.127:11434) e salve."
+                return@setOnClickListener
+            }
+            askButton.isEnabled = false
+            resposta.text = "Consultando a IA local..."
+            Thread {
+                try {
+                    val resp = askOllama(url, aiModel(), item, pergunta)
+                    runOnUiThread {
+                        resposta.text = resp
+                        askButton.isEnabled = true
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        resposta.text = "Não consegui falar com o Ollama do PC: ${e.message}\nConfira se ele está rodando acessível pela rede (OLLAMA_HOST=0.0.0.0:11434 no PC e porta 11434 liberada no firewall)."
+                        askButton.isEnabled = true
+                    }
+                }
+            }.start()
+        }
+        content.addView(askButton)
+        content.addView(space(8))
+        content.addView(resposta)
     }
 
     private fun openSource(url: String) {
@@ -534,6 +673,38 @@ class MainActivity : Activity() {
                 content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
             }
         }
+        content.addView(space(14))
+        content.addView(label("IA LOCAL (OLLAMA NO PC)", 9, accent, true))
+        content.addView(body("Endereço do Ollama rodando no seu PC na mesma Wi-Fi (ex.: http://192.168.0.127:11434). No PC, rode o Ollama com OLLAMA_HOST=0.0.0.0:11434 e libere a porta 11434 no firewall — sem isso, a pergunta sobre o conteúdo não conecta."))
+        val aiUrlInput = EditText(this).apply {
+            hint = "http://192.168.0.127:11434"
+            setText(prefs.getString("ollama_url", ""))
+            setSingleLine(true)
+        }
+        content.addView(aiUrlInput, LinearLayout.LayoutParams(-1, -2))
+        content.addView(space(8))
+        val aiModels = listOf("qwen2.5:0.5b", "qwen-fast", "qwen-long", "qwen2.5-coder:1.5b")
+        val aiModelSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, aiModels)
+            val salvo = prefs.getString("ollama_model", "qwen2.5:0.5b") ?: "qwen2.5:0.5b"
+            val idx = aiModels.indexOf(salvo)
+            setSelection(if (idx >= 0) idx else 0)
+        }
+        content.addView(aiModelSpinner, LinearLayout.LayoutParams(-1, -2))
+        content.addView(space(8))
+        content.addView(Button(this).apply {
+            text = "Salvar IA local"
+            isAllCaps = false
+            setTextColor(ink)
+            background = rounded(Color.WHITE, line, 10)
+            setOnClickListener {
+                prefs.edit()
+                    .putString("ollama_url", normalizeOllamaUrl(aiUrlInput.text.toString()))
+                    .putString("ollama_model", aiModels[aiModelSpinner.selectedItemPosition])
+                    .apply()
+                Toast.makeText(this@MainActivity, "IA local salva.", Toast.LENGTH_SHORT).show()
+            }
+        })
         content.addView(space(10))
         content.addView(Button(this).apply {
             text = "Exportar meus dados (JSON)"

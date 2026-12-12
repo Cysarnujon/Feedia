@@ -181,7 +181,7 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [x] Registrar origem, data, evidência e confiança das afirmações (fonte/data no detalhe; confiança editorial Alta/Média).
 - [ ] Implementar pesquisa e páginas aprofundadas.
 - [ ] Tratar divergências e informações desatualizadas.
-- [ ] Permitir perguntas contextualizadas sobre o conteúdo.
+- [x] Permitir perguntas contextualizadas sobre o conteúdo aberto via IA local (Ollama no PC configurável no Perfil; resposta restrita ao conteúdo, com recusa explícita quando a resposta não está nele).
 
 ### Etapa 5 — inteligência de descoberta
 - [ ] Personalização gradual e recomendações explicáveis.
@@ -259,6 +259,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Feed 0.3 | APK compilado; testes funcionais pendentes | 10 itens de curadoria inicial em três categorias, resumos aprofundados e links para fontes externas; sem atualização automática ou IA de recomendação |
 | Perfil 0.2.1 | Implementado; teste em aparelho pendente | Exportação dos dados pessoais locais em JSON (perfil, biblioteca e projetos) via compartilhar e exclusão integral com confirmação, na tela Perfil |
 | Conhecimento 0.4 | Fundação implementada; teste em aparelho pendente | Metadados de universo/conceitos/data/confiança dos 10 itens do feed, relações tipadas entre conteúdos (ex.: mesmo assunto, mesmo método) e mapa por universo na Biblioteca |
+| Conhecimento 0.5 | Implementado; teste em aparelho pendente | Página de detalhe do conteúdo (metadados, relações navegáveis, fonte) com pergunta à IA local via Ollama no PC, restrita ao conteúdo aberto |
 
 ### Último estado conhecido
 - O workflow web anterior teve execuções verdes, mas **não compila nem valida um APK**.
