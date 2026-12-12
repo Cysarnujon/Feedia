@@ -175,11 +175,29 @@ A prioridade agora é construir a base Android correta. As etapas serão conclu�
 - [ ] Evoluir de curadoria inicial fixa para atualização editorial e, depois, personalização explicável.
 
 ### Etapa 3 — backend, conta e sincronização
-- [ ] Escolher backend e banco de dados.
+- [x] Escolher backend e banco de dados (decisão registrada abaixo; implementação continua pendente).
 - [ ] Implementar autenticação e sessão.
 - [ ] Sincronizar perfil, biblioteca e projetos entre dispositivos.
 - [ ] Criar controles de privacidade, exportação e exclusão.
 - [ ] Proteger segredos e credenciais no servidor.
+
+### Decisão registrada — backend (Etapa 3)
+
+**Decisão:** manter o Feedia **local-first por ora** (sem backend). Quando a sincronização/feed remoto forem ligados, o backend inicial será **Supabase (Postgres)** no plano Free para protótipo, com caminho de migração para plano Pro ou self-hosted (Docker). Firebase fica como alternativa apenas se a sincronização offline em tempo real virar requisito dominante.
+
+| Opção | Custo inicial (conferido nas páginas oficiais em dez/2026; pode mudar) | Encaixe no Feedia | Riscos |
+|---|---|---|---|
+| Supabase Free | US$ 0: 500 MB de banco, 1 GB de arquivos, 50 mil usuários ativos/mês, 5 GB de egress; projeto pausa após 1 semana sem atividade; 2 projetos ativos | Postgres relacional para universos/conceitos/relações/projetos/tentativas; Auth, Storage e RLS incluídos; exportação SQL evita lock-in; self-host em Docker depois | Pausa por inatividade no Free; Pro a partir de US$ 25/mês |
+| Firebase Spark | US$ 0 sem cartão: Firestore 1 GiB, 50 mil leituras/dia, 20 mil escritas/dia, 10 GiB de egress/mês; vários produtos maiores exigem Blaze (faturável) | SDK Android e sincronização offline maduros; Auth e FCM fáceis | Modelo NoSQL exige desnormalizar o grafo de conhecimento; lock-in; risco de cobrança se o Blaze for mal configurado |
+| Self-hosted (VPS/Docker) | Custo mensal do VPS (a cotar na época); não é gratuito | Controle total dos dados (incl. LGPD) e o mesmo Postgres do Supabase, sem pausa | Manutenção, backup e atualizações por conta própria; o notebook local **não** pode ser o servidor 24h |
+| Somente local (hoje) | US$ 0 | Privado, offline, já funciona com exportar/importar backup | Sem sincronização, sem conta, sem feed remoto |
+
+**Fases:**
+- **Fase 0 (agora):** local-first, sem backend e sem segredos no repositório/APK. Exportar/importar backup JSON continua sendo a portabilidade de emergência.
+- **Fase 1 (quando sincronizar):** projeto Supabase Free, Auth por e-mail/link mágico, Postgres com RLS (cada usuário só lê/escreve as próprias linhas; conteúdos curados publicados são legíveis por usuários autenticados), Storage privado para arquivos de projeto, chaves de IA apenas no servidor (Edge Functions/secrets) — nunca no APK.
+- **Fase 2 (se custo/pausa virarem problema):** migrar para o Pro ou self-host do mesmo Postgres em VPS com backup agendado testado.
+
+**Esboço de tabelas da Fase 1:** `profile_entries` (usuário, tipo, evidência, texto, criado_em), `saved_items` (usuário, conteúdo), `discoveries` (feed curado no servidor), `knowledge_meta`/`knowledge_relations`, `projects` + `project_steps` + `project_files` (bucket privado) + `project_history`, `lab_attempts` e `feedback` (útil/ignorado). Exclusão integral no servidor = apagar o usuário (cascade) + exportação prévia pelo app.
 
 ### Etapa 4 — núcleo de conhecimento confiável
 - [x] Modelar universos, assuntos, conceitos, fontes e relações (fundação inicial sobre os 10 conteúdos do feed, com mapa por universo na Biblioteca).
@@ -274,6 +292,7 @@ Não assumir que serviços gratuitos oferecem processamento ilimitado. Custos, q
 | Feed 0.3 | APK compilado; testes funcionais pendentes | 10 itens de curadoria inicial em três categorias, resumos aprofundados e links para fontes externas; sem atualização automática ou IA de recomendação |
 | Perfil 0.2.1 | Implementado; teste em aparelho pendente | Exportação dos dados pessoais locais em JSON (perfil, biblioteca e projetos) via compartilhar e exclusão integral com confirmação, na tela Perfil |
 | Backup 0.2.2 | Base inicial implementada; teste em aparelho pendente | Exportação completa (inclui tentativas/feedback) e importação de backup JSON com confirmação e resumo de contagens |
+| Decisão 3.0 | Registrada; implementação pendente | Backend inicial definido: Supabase/Postgres (Free para protótipo) quando a sincronização for ligada; local-first até lá |
 | Editorial 0.5d | Base inicial implementada; teste em aparelho pendente | Sinais de alerta editoriais por regras transparentes no cartão e no detalhe (derivado, sem data, fonte antiga, título com promessa forte) |
 | Projetos 0.7d | Base inicial implementada; teste em aparelho pendente | Versões de arquivo por projeto (mesmo nome → v2, v3…) no card, no histórico e na exportação |
 | Explorar 1.1 | Base inicial implementada; teste em aparelho pendente | Experiência de entrada do Explorar: saudação por horário, continue de onde parou, destaque do dia e recomendações acima do feed |
